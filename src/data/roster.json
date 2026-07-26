@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "event": {
+    "name": "Esports World Cup",
+    "shortName": "EWC 26",
+    "edition": "2026",
+    "city": "Paris",
+    "country": "Prancis",
+    "countryCode": "FR",
+    "startDate": "2026-07-01",
+    "endDate": "2026-08-01",
+    "dateRangeLabel": "JUL 01 · AUG 01",
+    "teamsAtEvent": 25,
+    "playersAtEvent": 125,
+    "dataAsOf": "2026-07-26",
+    "sources": [
+      "https://liquipedia.net/mobilelegends/MSC/2026",
+      "https://esportsworldcup.com/en/competitions/2026/mlbb",
+      "https://en.wikipedia.org/wiki/2026_MLBB_Mid_Season_Cup"
+    ],
+    "dataNotice": "Turnamen MLBB di Esports World Cup 2026 resminya bernama MLBB Mid Season Cup 2026 (branding \"MSC at EWC 26\"), digelar di Paris Expo Porte de Versailles, Paris, Prancis — bukan Riyadh; EWC pindah dari Riyadh pada 20 Mei 2026. Event diikuti 25 tim; album ini memuat 10 di antaranya. Data per 26 Juli 2026 (hari terakhir Group Stage) dari registrasi resmi EWC, Wikipedia MSC 2026, dan Liquipedia. Warna tim: hanya Team Falcons dan Aurora Gaming yang bersumber resmi; sisanya pendekatan visual."
+  },
+  "teams": [
+    {
+      "slug": "onic",
+      "name": "ONIC Esports",
+      "shortName": "ONIC",
+      "region": "Indonesia",
+      "crest": "seed:onic",
+      "colors": { "primary": "#FFD100", "secondary": "#0B0B0B", "accent": "#FFFFFF" },
+      "players": [
+        { "id": "onic-lutpi", "ign": "Lutpi", "realName": "Motchi Lutfi Adrianto", "role": "EXP", "jerseyNumber": 1, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-lutpi", "quality": "verified" },
+        { "id": "onic-kairi", "ign": "Kairi", "realName": "Kairi Rayosdelsol", "role": "JUNGLE", "jerseyNumber": 2, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:onic-kairi", "quality": "verified" },
+        { "id": "onic-sanz", "ign": "S A N Z", "realName": "Gilang", "role": "MID", "jerseyNumber": 3, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-sanz", "quality": "partial", "stats": { "achievement": "Nama belakang tidak dipublikasikan di sumber mana pun." } },
+        { "id": "onic-kelra", "ign": "Kelra", "realName": "Grant Duane Pillas", "role": "GOLD", "jerseyNumber": 4, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:onic-kelra", "quality": "verified" },
+        { "id": "onic-kiboy", "ign": "Kiboy", "realName": "Nicky Fernando Pontonuwu", "role": "ROAM", "jerseyNumber": 5, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-kiboy", "quality": "verified", "stats": { "achievement": "Finals MVP MSC 2023." } },
+        { "id": "onic-ssamuel", "ign": "Ssamuel", "realName": "Sam Salomo Hosyo", "role": "SUB", "jerseyNumber": 6, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-ssamuel", "quality": "verified" },
+        { "id": "onic-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-sub2", "quality": "placeholder" },
+        { "id": "onic-cw", "ign": "CW", "realName": "Calvin Winata", "role": "COACH", "jerseyNumber": 8, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-cw", "quality": "verified" },
+        { "id": "onic-yeb", "ign": "Coach Yeb", "realName": "Paul Denver Miranda", "role": "COACH", "jerseyNumber": 9, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:onic-yeb", "quality": "verified" },
+        { "id": "onic-analyst", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-analyst", "quality": "placeholder" },
+        { "id": "onic-legend", "ign": "Kiboy", "realName": "Nicky Fernando Pontonuwu", "role": "ROAM", "jerseyNumber": 5, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:onic-kiboy", "isLegend": true, "quality": "verified", "stats": { "achievement": "Kartu edisi khusus — dasar: Finals MVP MSC 2023." } }
+      ]
+    },
+    {
+      "slug": "bigetron-vitality",
+      "name": "Bigetron by Vitality",
+      "shortName": "VIT",
+      "region": "Indonesia",
+      "crest": "seed:bigetron-vitality",
+      "colors": { "primary": "#FAE100", "secondary": "#0A0A0A", "accent": "#E4002B" },
+      "players": [
+        { "id": "btr-shogun", "ign": "Shogun", "realName": "Dylont Ananda Setya Huraihira", "role": "EXP", "jerseyNumber": 1, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-shogun", "quality": "verified" },
+        { "id": "btr-nnael", "ign": "Nnael", "realName": "Manuel Simbolon", "role": "JUNGLE", "jerseyNumber": 2, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-nnael", "quality": "verified" },
+        { "id": "btr-moreno", "ign": "Moreno", "realName": "Marcel Juan Moreno Sinulingga", "role": "MID", "jerseyNumber": 3, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-moreno", "quality": "verified" },
+        { "id": "btr-emann", "ign": "EMANN", "realName": "Eman Llanda Sangco", "role": "GOLD", "jerseyNumber": 4, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:btr-emann", "quality": "verified", "stats": { "achievement": "Finals MVP MSC 2022." } },
+        { "id": "btr-finn", "ign": "Finn", "realName": "Muhammad Arifin Hikmatullah", "role": "ROAM", "jerseyNumber": 5, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-finn", "quality": "verified" },
+        { "id": "btr-ryzaa", "ign": "Ryzaa", "realName": "Muhd Rafi Mauriza", "role": "SUB", "jerseyNumber": 6, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-ryzaa", "quality": "verified" },
+        { "id": "btr-cliveee", "ign": "Cliveee", "realName": "Ervino Clice Sutanto", "role": "SUB", "jerseyNumber": 7, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-cliveee", "quality": "partial", "stats": { "achievement": "Terdaftar di roster klub (Liquipedia), tapi tidak muncul di data registrasi resmi EWC untuk event ini." } },
+        { "id": "btr-kdot", "ign": "K Dot", "realName": "Belum dirilis", "role": "COACH", "jerseyNumber": 8, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-kdot", "quality": "partial" },
+        { "id": "btr-theonael", "ign": "Theonael", "realName": "Theodorus Valendra Natanael", "role": "COACH", "jerseyNumber": 9, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-theonael", "quality": "verified" },
+        { "id": "btr-erpang", "ign": "Erpang", "realName": "Belum dirilis", "role": "ANALYST", "jerseyNumber": 10, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:btr-erpang", "quality": "partial", "stats": { "achievement": "Terdaftar di roster klub (Liquipedia), tapi tidak muncul di data registrasi resmi EWC untuk event ini." } },
+        { "id": "btr-legend", "ign": "EMANN", "realName": "Eman Llanda Sangco", "role": "GOLD", "jerseyNumber": 4, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:btr-emann", "isLegend": true, "quality": "verified", "stats": { "achievement": "Kartu edisi khusus — dasar: Finals MVP MSC 2022. Bigetron juara MPL ID Season 17; di Paris mereka tampil dengan identitas Team Vitality." } }
+      ]
+    },
+    {
+      "slug": "team-liquid-ph",
+      "name": "Team Liquid Philippines",
+      "shortName": "TLPH",
+      "region": "Filipina",
+      "crest": "seed:team-liquid-ph",
+      "colors": { "primary": "#1B7FD4", "secondary": "#0A1E3C", "accent": "#FFFFFF" },
+      "players": [
+        { "id": "tlph-sanford", "ign": "Sanford", "realName": "Sanford Marin Vinuya", "role": "EXP", "jerseyNumber": 1, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-sanford", "quality": "verified", "stats": { "achievement": "Finals MVP MSC 2025 — juara bertahan." } },
+        { "id": "tlph-karltzy", "ign": "KarlTzy", "realName": "Karl Gabriel Nepomuceno", "role": "JUNGLE", "jerseyNumber": 2, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-karltzy", "quality": "verified" },
+        { "id": "tlph-sanji", "ign": "Sanji", "realName": "Alston Pabico", "role": "MID", "jerseyNumber": 3, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-sanji", "quality": "verified", "stats": { "achievement": "Kapten tim." } },
+        { "id": "tlph-teddy", "ign": "Teddy", "realName": "Dave Viana", "role": "GOLD", "jerseyNumber": 4, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-teddy", "quality": "verified" },
+        { "id": "tlph-jaypee", "ign": "Jaypee", "realName": "Jaypee dela Cruz", "role": "ROAM", "jerseyNumber": 5, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-jaypee", "quality": "verified" },
+        { "id": "tlph-daiki", "ign": "Daiki", "realName": "Kim Sebanes", "role": "SUB", "jerseyNumber": 6, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-daiki", "quality": "verified" },
+        { "id": "tlph-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-sub2", "quality": "placeholder" },
+        { "id": "tlph-mitch", "ign": "Mitch", "realName": "Mitch Liwanag", "role": "MANAGER", "jerseyNumber": 8, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-mitch", "quality": "verified" },
+        { "id": "tlph-aeon", "ign": "Coach Aeon", "realName": "Ong Wei Sheng", "role": "COACH", "jerseyNumber": 9, "country": "Singapura", "countryCode": "SG", "signatureHeroes": [], "image": "seed:tlph-aeon", "quality": "verified" },
+        { "id": "tlph-analyst", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-analyst", "quality": "placeholder" },
+        { "id": "tlph-legend", "ign": "Sanford", "realName": "Sanford Marin Vinuya", "role": "EXP", "jerseyNumber": 1, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:tlph-sanford", "isLegend": true, "quality": "verified", "stats": { "achievement": "Kartu edisi khusus — dasar: Finals MVP MSC 2025. Juara bertahan yang tersingkir di Group Stage MSC 2026 oleh Entity7." } }
+      ]
+    },
+    {
+      "slug": "team-falcons-ph",
+      "name": "Team Falcons Philippines",
+      "shortName": "FLCN",
+      "region": "Filipina",
+      "crest": "seed:team-falcons-ph",
+      "colors": { "primary": "#00BE6E", "secondary": "#112126", "accent": "#B6FF5C" },
+      "players": [
+        { "id": "flcn-flap", "ign": "Flap", "realName": "David Canon", "role": "EXP", "jerseyNumber": 1, "country": "Filipina", "countryCode": "PH", "signatureHeroes": ["Arlott", "Terizla", "Yu Zhong"], "image": "seed:flcn-flap", "quality": "verified" },
+        { "id": "flcn-kyle", "ign": "Kyle", "realName": "Michael Angelo Sayson", "role": "JUNGLE", "jerseyNumber": 2, "country": "Filipina", "countryCode": "PH", "signatureHeroes": ["Fredrinn", "Akai"], "image": "seed:flcn-kyle", "quality": "verified" },
+        { "id": "flcn-hadji", "ign": "Hadji", "realName": "Salic Alauya Imam", "role": "MID", "jerseyNumber": 3, "country": "Filipina", "countryCode": "PH", "signatureHeroes": ["Faramis", "Yve", "Valentina"], "image": "seed:flcn-hadji", "quality": "verified" },
+        { "id": "flcn-supermarco", "ign": "Super Marco", "realName": "Marco Stephen Requitiano", "role": "GOLD", "jerseyNumber": 4, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-supermarco", "quality": "verified" },
+        { "id": "flcn-owgwen", "ign": "Owgwen", "realName": "Rowgien Stimpson Unigo", "role": "ROAM", "jerseyNumber": 5, "country": "Filipina", "countryCode": "PH", "signatureHeroes": ["Chou", "Minsitthar"], "image": "seed:flcn-owgwen", "quality": "verified", "stats": { "achievement": "Kapten tim." } },
+        { "id": "flcn-ferdz", "ign": "Ferdz", "realName": "Edferdz Fernandez", "role": "SUB", "jerseyNumber": 6, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-ferdz", "quality": "verified" },
+        { "id": "flcn-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-sub2", "quality": "placeholder" },
+        { "id": "flcn-adi", "ign": "Adi", "realName": "Aila Denise Padilla", "role": "MANAGER", "jerseyNumber": 8, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-adi", "quality": "verified" },
+        { "id": "flcn-moody", "ign": "Moody", "realName": "Mohammad Samal", "role": "COACH", "jerseyNumber": 9, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-moody", "quality": "verified" },
+        { "id": "flcn-vr3n", "ign": "VR3N", "realName": "Belum dirilis", "role": "ANALYST", "jerseyNumber": 10, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcn-vr3n", "quality": "partial" },
+        { "id": "flcn-legend", "ign": "Owgwen", "realName": "Rowgien Stimpson Unigo", "role": "ROAM", "jerseyNumber": 5, "country": "Filipina", "countryCode": "PH", "signatureHeroes": ["Chou", "Minsitthar"], "image": "seed:flcn-owgwen", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: kapten tim (bukan gelar individu). Line-up ini penerus skuad Falcons AP Bren." } }
+      ]
+    },
+    {
+      "slug": "team-falcons-mena",
+      "name": "Team Falcons",
+      "shortName": "FLCM",
+      "region": "MENA",
+      "crest": "seed:team-falcons-mena",
+      "colors": { "primary": "#219B68", "secondary": "#0A1418", "accent": "#00BE6E" },
+      "players": [
+        { "id": "flcm-sanji", "ign": "Sanji", "realName": "Ayman Othman Bin Muidh Alqarni", "role": "EXP", "jerseyNumber": 1, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-sanji", "quality": "verified" },
+        { "id": "flcm-boyet", "ign": "Boyet", "realName": "Bien Chumecera", "role": "JUNGLE", "jerseyNumber": 2, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcm-boyet", "quality": "verified" },
+        { "id": "flcm-cuffin", "ign": "Cuffin", "realName": "Muath Saad S Alkoraini", "role": "MID", "jerseyNumber": 3, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-cuffin", "quality": "verified" },
+        { "id": "flcm-saano", "ign": "Saano", "realName": "Sulaiman Musallam S Alrashdi", "role": "GOLD", "jerseyNumber": 4, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-saano", "quality": "verified" },
+        { "id": "flcm-trolll", "ign": "Trolll", "realName": "Moayed Ayman M Kharaba", "role": "ROAM", "jerseyNumber": 5, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-trolll", "quality": "verified" },
+        { "id": "flcm-tarzan", "ign": "Tarzan", "realName": "Mohammed Ayman M Kharabah", "role": "SUB", "jerseyNumber": 6, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-tarzan", "quality": "partial" },
+        { "id": "flcm-kakashi", "ign": "Kakashi", "realName": "Amr Wafed Yassein Hafez Elsayed", "role": "SUB", "jerseyNumber": 7, "country": "Mesir", "countryCode": "EG", "signatureHeroes": [], "image": "seed:flcm-kakashi", "quality": "partial" },
+        { "id": "flcm-staff", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "MANAGER", "jerseyNumber": 8, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-staff", "quality": "placeholder" },
+        { "id": "flcm-paoweeburn", "ign": "Paoweeburn", "realName": "Paolo Lobaton", "role": "COACH", "jerseyNumber": 9, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcm-paoweeburn", "quality": "verified" },
+        { "id": "flcm-analyst", "ign": "TBD STAFF 02", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Arab Saudi", "countryCode": "SA", "signatureHeroes": [], "image": "seed:flcm-analyst", "quality": "placeholder" },
+        { "id": "flcm-legend", "ign": "Boyet", "realName": "Bien Chumecera", "role": "JUNGLE", "jerseyNumber": 2, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:flcm-boyet", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: Star of the Day (sumber tunggal). Divisi MENA, terpisah dari Falcons PH yang juga tampil di MSC 2026." } }
+      ]
+    },
+    {
+      "slug": "selangor-red-giants",
+      "name": "Selangor Red Giants",
+      "shortName": "SRG",
+      "region": "Malaysia",
+      "crest": "seed:selangor-red-giants",
+      "colors": { "primary": "#E10600", "secondary": "#1A0404", "accent": "#FFF200" },
+      "players": [
+        { "id": "srg-kramm", "ign": "Kramm", "realName": "Belum dirilis", "role": "EXP", "jerseyNumber": 1, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-kramm", "quality": "partial" },
+        { "id": "srg-sekys", "ign": "Sekys", "realName": "Muhammad Zaman", "role": "JUNGLE", "jerseyNumber": 2, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-sekys", "quality": "verified" },
+        { "id": "srg-stormie", "ign": "Stormie", "realName": "Belum dirilis", "role": "MID", "jerseyNumber": 3, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-stormie", "quality": "partial" },
+        { "id": "srg-innocent", "ign": "Innocent", "realName": "Belum dirilis", "role": "GOLD", "jerseyNumber": 4, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-innocent", "quality": "partial" },
+        { "id": "srg-yums", "ign": "YumS", "realName": "Belum dirilis", "role": "ROAM", "jerseyNumber": 5, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-yums", "quality": "partial" },
+        { "id": "srg-unii", "ign": "Unii", "realName": "Belum dirilis", "role": "SUB", "jerseyNumber": 6, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-unii", "quality": "partial" },
+        { "id": "srg-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-sub2", "quality": "placeholder" },
+        { "id": "srg-ozoraveki", "ign": "OzoraVeki", "realName": "Belum dirilis", "role": "COACH", "jerseyNumber": 8, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-ozoraveki", "quality": "partial" },
+        { "id": "srg-arcadia", "ign": "Arcadia", "realName": "Belum dirilis", "role": "COACH", "jerseyNumber": 9, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-arcadia", "quality": "partial" },
+        { "id": "srg-winter", "ign": "Winter", "realName": "Chun Chin Wee", "role": "ANALYST", "jerseyNumber": 10, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-winter", "quality": "verified" },
+        { "id": "srg-legend", "ign": "Sekys", "realName": "Muhammad Zaman", "role": "JUNGLE", "jerseyNumber": 2, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:srg-sekys", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: pemain paling banyak disorot sumber, bukan gelar individu. SRG tampil di Group Stage MSC 2026 tanpa lolos Knockout." } }
+      ]
+    },
+    {
+      "slug": "team-vamos",
+      "name": "Team Vamos",
+      "shortName": "VMS",
+      "region": "Malaysia",
+      "crest": "seed:team-vamos",
+      "colors": { "primary": "#FF6B00", "secondary": "#150903", "accent": "#FFD200" },
+      "players": [
+        { "id": "vms-sepat", "ign": "Sepat", "realName": "Muhammad Irfan bin Aujang", "role": "EXP", "jerseyNumber": 1, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-sepat", "quality": "verified" },
+        { "id": "vms-error404", "ign": "Error 404", "realName": "Danish Tahqif Bin Abdullah", "role": "JUNGLE", "jerseyNumber": 2, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-error404", "quality": "verified" },
+        { "id": "vms-clawkun", "ign": "Clawkun", "realName": "Adriansyah Baihaqi Lesmana", "role": "MID", "jerseyNumber": 3, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:vms-clawkun", "quality": "verified" },
+        { "id": "vms-natco", "ign": "Natco", "realName": "Nicodemus Dustin Koesnadi", "role": "GOLD", "jerseyNumber": 4, "country": "Indonesia", "countryCode": "ID", "signatureHeroes": [], "image": "seed:vms-natco", "quality": "verified" },
+        { "id": "vms-zqeef", "ign": "Zqeef", "realName": "Muhammad Aqif Haiqal Bin Azman", "role": "ROAM", "jerseyNumber": 5, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-zqeef", "quality": "verified" },
+        { "id": "vms-zeno", "ign": "Zeno", "realName": "Muhammad Harith Bin Jefry", "role": "SUB", "jerseyNumber": 6, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-zeno", "quality": "verified" },
+        { "id": "vms-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-sub2", "quality": "placeholder" },
+        { "id": "vms-staff", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "MANAGER", "jerseyNumber": 8, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-staff", "quality": "placeholder" },
+        { "id": "vms-valdo", "ign": "Valdo", "realName": "Afrindo Valentino", "role": "COACH", "jerseyNumber": 9, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-valdo", "quality": "verified" },
+        { "id": "vms-analyst", "ign": "TBD STAFF 02", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-analyst", "quality": "placeholder" },
+        { "id": "vms-legend", "ign": "TBD LEGEND", "realName": "Belum ada dasar yang bisa diverifikasi", "role": "JUNGLE", "jerseyNumber": 11, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:vms-legend", "isLegend": true, "quality": "placeholder", "stats": { "achievement": "Team Vamos tidak punya kapten yang diumumkan maupun penghargaan individu yang bisa jadi dasar kartu legend. Sengaja dikosongkan, bukan dikarang." } }
+      ]
+    },
+    {
+      "slug": "team-spirit",
+      "name": "Team Spirit",
+      "shortName": "TS",
+      "region": "EECA",
+      "crest": "seed:team-spirit",
+      "colors": { "primary": "#EDEDF2", "secondary": "#0B0B10", "accent": "#E1251B" },
+      "players": [
+        { "id": "ts-kidbomba", "ign": "Kid Bomba", "realName": "Mathaios Panagiotis Chatzilakos", "role": "EXP", "jerseyNumber": 1, "country": "Jerman", "countryCode": "DE", "signatureHeroes": [], "image": "seed:ts-kidbomba", "quality": "verified" },
+        { "id": "ts-zauregoist", "ign": "zaur egoist", "realName": "Zaur Magomadov", "role": "JUNGLE", "jerseyNumber": 2, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-zauregoist", "quality": "verified" },
+        { "id": "ts-sunsetlover", "ign": "Sunset Lover", "realName": "Kemiran Kochkarov", "role": "MID", "jerseyNumber": 3, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-sunsetlover", "quality": "verified", "stats": { "achievement": "Kapten tim." } },
+        { "id": "ts-hiko", "ign": "Hiko", "realName": "Anton Igorevich Pak", "role": "GOLD", "jerseyNumber": 4, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-hiko", "quality": "verified" },
+        { "id": "ts-sawo", "ign": "SAWO", "realName": "Stanislav Reshniak", "role": "ROAM", "jerseyNumber": 5, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-sawo", "quality": "verified" },
+        { "id": "ts-euphoria", "ign": "Euphoria", "realName": "Ekaterina Ustinova", "role": "SUB", "jerseyNumber": 6, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-euphoria", "quality": "verified" },
+        { "id": "ts-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-sub2", "quality": "placeholder" },
+        { "id": "ts-inverno", "ign": "Inverno", "realName": "Belum dirilis", "role": "MANAGER", "jerseyNumber": 8, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-inverno", "quality": "partial" },
+        { "id": "ts-coldstar", "ign": "Coldstar", "realName": "Nikita Morozov", "role": "COACH", "jerseyNumber": 9, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-coldstar", "quality": "verified" },
+        { "id": "ts-analyst", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-analyst", "quality": "placeholder" },
+        { "id": "ts-legend", "ign": "Sunset Lover", "realName": "Kemiran Kochkarov", "role": "MID", "jerseyNumber": 3, "country": "Rusia", "countryCode": "RU", "signatureHeroes": [], "image": "seed:ts-sunsetlover", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: kapten tim (bukan gelar individu). Team Spirit lolos ke Knockout Stage MSC 2026." } }
+      ]
+    },
+    {
+      "slug": "aurora-gaming",
+      "name": "Aurora Gaming",
+      "shortName": "AUR",
+      "region": "Türkiye",
+      "crest": "seed:aurora-gaming",
+      "colors": { "primary": "#0FC6BB", "secondary": "#04100F", "accent": "#FFFFFF" },
+      "players": [
+        { "id": "aur-lunar", "ign": "Lunar", "realName": "Mehmet İbrahim Ilgın", "role": "EXP", "jerseyNumber": 1, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-lunar", "quality": "verified" },
+        { "id": "aur-tienzy", "ign": "Tienzy", "realName": "Sidar Menteşe", "role": "JUNGLE", "jerseyNumber": 2, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-tienzy", "quality": "verified" },
+        { "id": "aur-rosa", "ign": "Rosa", "realName": "Ahmet Taha Batır", "role": "MID", "jerseyNumber": 3, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-rosa", "quality": "verified" },
+        { "id": "aur-sigibum", "ign": "Sigibum", "realName": "Siyar Akbulut", "role": "GOLD", "jerseyNumber": 4, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-sigibum", "quality": "verified" },
+        { "id": "aur-pagu", "ign": "PAGU", "realName": "Łukasz Bigus", "role": "ROAM", "jerseyNumber": 5, "country": "Polandia", "countryCode": "PL", "signatureHeroes": [], "image": "seed:aur-pagu", "quality": "verified" },
+        { "id": "aur-apex47", "ign": "APEX47", "realName": "Furkan Akbulut", "role": "SUB", "jerseyNumber": 6, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-apex47", "quality": "verified" },
+        { "id": "aur-sub2", "ign": "TBD PLAYER 01", "realName": "Slot belum diumumkan", "role": "SUB", "jerseyNumber": 7, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-sub2", "quality": "placeholder" },
+        { "id": "aur-reinnnn", "ign": "ReiNNNN", "realName": "Eric Khor Wei Soon", "role": "MANAGER", "jerseyNumber": 8, "country": "Malaysia", "countryCode": "MY", "signatureHeroes": [], "image": "seed:aur-reinnnn", "quality": "verified" },
+        { "id": "aur-midnight", "ign": "Midnight", "realName": "Neil de Guzman", "role": "COACH", "jerseyNumber": 9, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:aur-midnight", "quality": "verified" },
+        { "id": "aur-analyst", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-analyst", "quality": "placeholder" },
+        { "id": "aur-legend", "ign": "Tienzy", "realName": "Sidar Menteşe", "role": "JUNGLE", "jerseyNumber": 2, "country": "Türkiye", "countryCode": "TR", "signatureHeroes": [], "image": "seed:aur-tienzy", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: Star of the Day (sumber tunggal). Aurora Türkiye tampil sebagai \"Aurora Gaming\" karena satu-satunya skuad Aurora yang lolos ke MSC 2026 — bukan Aurora Gaming PH." } }
+      ]
+    },
+    {
+      "slug": "yangon-galacticos",
+      "name": "Yangon Galacticos",
+      "shortName": "YG",
+      "region": "Myanmar",
+      "crest": "seed:yangon-galacticos",
+      "colors": { "primary": "#1D4ED8", "secondary": "#060B1F", "accent": "#FFC93C" },
+      "players": [
+        { "id": "yg-ying", "ign": "Ying", "realName": "Hein Htet Oo", "role": "EXP", "jerseyNumber": 1, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-ying", "quality": "verified" },
+        { "id": "yg-hann", "ign": "Hann", "realName": "Han Htoo Swe", "role": "JUNGLE", "jerseyNumber": 2, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-hann", "quality": "verified" },
+        { "id": "yg-kaize", "ign": "Kaize", "realName": "Myo Myint Ko Ko Kyaw", "role": "MID", "jerseyNumber": 3, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-kaize", "quality": "verified" },
+        { "id": "yg-sanjiiii", "ign": "Sanjiiii", "realName": "Shine Lin Aung", "role": "GOLD", "jerseyNumber": 4, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-sanjiiii", "quality": "verified" },
+        { "id": "yg-blink", "ign": "Blink", "realName": "Kyaw Thuya", "role": "ROAM", "jerseyNumber": 5, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-blink", "quality": "verified", "stats": { "achievement": "Kapten tim." } },
+        { "id": "yg-mgod", "ign": "M God", "realName": "Min Htun Aung", "role": "SUB", "jerseyNumber": 6, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-mgod", "quality": "partial", "stats": { "achievement": "Peran resmi yang diumumkan hanya tertulis \"Other\" — bukan pemain inti maupun staf dengan titel spesifik." } },
+        { "id": "yg-happy", "ign": "Happy", "realName": "Belum dirilis", "role": "SUB", "jerseyNumber": 7, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-happy", "quality": "partial" },
+        { "id": "yg-joku", "ign": "Joku", "realName": "Belum dirilis", "role": "MANAGER", "jerseyNumber": 8, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-joku", "quality": "partial" },
+        { "id": "yg-marvz", "ign": "Marvz", "realName": "Mark Neil Luz", "role": "COACH", "jerseyNumber": 9, "country": "Filipina", "countryCode": "PH", "signatureHeroes": [], "image": "seed:yg-marvz", "quality": "verified" },
+        { "id": "yg-analyst", "ign": "TBD STAFF 01", "realName": "Slot belum diumumkan", "role": "ANALYST", "jerseyNumber": 10, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-analyst", "quality": "placeholder" },
+        { "id": "yg-legend", "ign": "Blink", "realName": "Kyaw Thuya", "role": "ROAM", "jerseyNumber": 5, "country": "Myanmar", "countryCode": "MM", "signatureHeroes": [], "image": "seed:yg-blink", "isLegend": true, "quality": "partial", "stats": { "achievement": "Kartu edisi khusus — dasar: kapten tim (bukan gelar individu). Yangon Galacticos juara MSL Myanmar Season 3 dan lolos ke Knockout Stage MSC 2026." } }
+      ]
+    }
+  ]
+}

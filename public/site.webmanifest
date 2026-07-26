@@ -1,0 +1,20 @@
+{
+  "name": "MLBB Player Album — EWC 2026",
+  "short_name": "MLBB Album",
+  "description": "Album stiker digital tidak resmi untuk turnamen Mobile Legends: Bang Bang di Esports World Cup 2026.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0F",
+  "theme_color": "#1B0B3B",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
