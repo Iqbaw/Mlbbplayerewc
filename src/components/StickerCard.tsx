@@ -3,6 +3,7 @@ import { motion, useAnimationControls } from 'framer-motion'
 import type { Player, Team } from '@/data/types'
 import { ROLE_CHIP, SLOT_CAPTION } from '@/data/types'
 import { useAlbumStore, useCollectCount, useIsRevealed } from '@/store/useAlbumStore'
+import { usePlayerPhoto } from '@/store/usePhotoStore'
 import { burstFromElement } from '@/lib/confetti'
 import { stickFeedback, tapFeedback } from '@/lib/haptics'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
@@ -26,6 +27,10 @@ function isImagePath(image: string): boolean {
 }
 
 export function StickerCard({ team, player, index, onOpenDetail, className }: Props) {
+  /* An uploaded photo outranks whatever `roster.json` says: it is the user's own
+     asset for this player, and it is a die-cut PNG, so it is framed with
+     `contain` over the team colours rather than cropped to fill. */
+  const photo = usePlayerPhoto(player.id)
   const revealed = useIsRevealed(team.slug, index)
   const count = useCollectCount(team.slug, index)
   const reveal = useAlbumStore((s) => s.reveal)
@@ -169,7 +174,25 @@ export function StickerCard({ team, player, index, onOpenDetail, className }: Pr
 
         {/* ── Collected face ───────────────────────────────────────────── */}
         <span className={`${faceBase} [transform:rotateY(180deg)]`}>
-          {isImagePath(player.image) ? (
+          {photo ? (
+            <>
+              {/* Team-coloured ground so a transparent cut-out never floats on
+                  white, and the card keeps its identity. */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  background: `radial-gradient(120% 90% at 50% 8%, ${team.colors.primary} 0%, ${team.colors.secondary} 62%, #07070C 100%)`,
+                }}
+              />
+              <img
+                src={photo}
+                alt={`${player.ign} — ${ROLE_CHIP[player.role]} ${team.name}`}
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-contain object-bottom"
+              />
+            </>
+          ) : isImagePath(player.image) ? (
             <img
               src={player.image}
               alt={`${player.ign} — ${ROLE_CHIP[player.role]} ${team.name}`}

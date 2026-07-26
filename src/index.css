@@ -75,6 +75,32 @@
     @apply font-ui text-[10px] font-bold uppercase leading-none tracking-rail;
   }
 
+  /* ── Poster type (landing page) ─────────────────────────────────────
+     A single wide grotesk at maximum weight, set solid and slightly
+     negative-tracked so the stacked headline reads as one printed block.
+     `font-stretch` drives Archivo's width axis; the fallback stack is
+     already wide-and-heavy so the pre-swap frame is not wildly mis-sized. */
+  .poster {
+    font-family: 'Archivo', 'Archivo Black', 'Helvetica Neue', 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-stretch: 118%;
+    font-variation-settings: 'wdth' 118, 'wght' 900;
+    letter-spacing: -0.042em;
+    line-height: 0.82;
+    text-transform: uppercase;
+  }
+
+  /* Same face, dialled back for kickers, rails and buttons. */
+  .poster-label {
+    font-family: 'Archivo', 'Archivo Black', 'Helvetica Neue', 'Arial Black', sans-serif;
+    font-weight: 800;
+    font-stretch: 105%;
+    font-variation-settings: 'wdth' 105, 'wght' 800;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
   /* ── Surfaces ──────────────────────────────────────────────────────── */
 
   .pill {
@@ -91,6 +117,35 @@
     background: #ffffff;
     color: #1b0b3b;
     border-color: #ffffff;
+  }
+
+  /* The poster CTA: a hairline white outline on the green field, inverting to
+     solid white on hover. Deliberately un-filled so the artwork behind it
+     stays visible, exactly as in the key art. */
+  .pill-poster {
+    @apply inline-flex items-center justify-center gap-3 rounded-pill px-9 py-4;
+    min-height: 52px;
+    border: 1.5px solid rgb(255 255 255 / 0.95);
+    color: #fff;
+    background: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .pill-poster:hover {
+    background: #ffffff;
+    color: #0e9b2f;
+    transform: scale(1.04);
+  }
+
+  .pill-poster:active {
+    transform: scale(0.99);
+  }
+
+  /* White type on an acid-lime field is the reference's own choice; this
+     near-invisible green shadow buys back edge definition on the small text
+     without altering the flat look. */
+  .on-acid {
+    text-shadow: 0 1px 1px rgb(24 64 8 / 0.22);
   }
 
   /* Grain sits above the artwork but below the content. Pure CSS so it costs
@@ -151,6 +206,12 @@
   .vertical-rail {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
+  }
+
+  /* Reads top-to-bottom — the mirror of `.vertical-rail`, used on the right
+     edge of the poster so both rails run "into" the page. */
+  .vertical-rail-down {
+    writing-mode: vertical-rl;
   }
 
   .no-scrollbar {

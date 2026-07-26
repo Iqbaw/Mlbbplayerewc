@@ -169,14 +169,32 @@ export default function Album() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            disabled={done === 0}
-            className="pill shrink-0 px-3 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-black/28 disabled:hover:text-white sm:px-4"
-          >
-            Reset
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {/* Photo studio — the roster's faces are edited there, so it belongs
+                next to the album rather than buried on the landing page. */}
+            <Link to="/foto" className="pill px-3" title="Upload foto pemain">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                <path
+                  d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.9" />
+              </svg>
+              <span className="hidden sm:inline">Foto</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              disabled={done === 0}
+              className="pill px-3 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-black/28 disabled:hover:text-white sm:px-4"
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         {/* Thin progress bar — the fastest read of "how close am I". */}

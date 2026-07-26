@@ -1,23 +1,51 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EVENT, TEAMS, heroCandidates } from '@/data/teams'
+import type { Player, Team } from '@/data/types'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
-import { AlbumLogo } from '@/components/art/AlbumLogo'
+import { usePhotoStore } from '@/store/usePhotoStore'
 import { HeroRender } from '@/components/art/HeroRender'
 import { RotatingStamp } from '@/components/RotatingStamp'
+import { Trophy } from '@/components/art/Trophy'
+
+/**
+ * The poster.
+ *
+ * One flat acid-lime field, a deep green panel swinging in from the right, and
+ * a stacked wordmark set in a single wide black grotesk — the figure stands in
+ * front of the type, the metadata is exiled to two vertical rails, and nothing
+ * else is allowed on the page. Every element is positioned in viewport units so
+ * the composition holds its proportions from a phone to an ultrawide.
+ */
+
+const ALL_PLAYERS: Array<{ player: Player; team: Team }> = TEAMS.flatMap((team) =>
+  team.players.map((player) => ({ player, team })),
+)
 
 export default function Landing() {
   const navigate = useNavigate()
   const reduced = usePrefersReducedMotion()
   const [leaving, setLeaving] = useState(false)
 
-  // A different face on every page load — picked once per mount.
-  const pick = useMemo(() => {
-    const candidates = heroCandidates()
-    return candidates[Math.floor(Math.random() * candidates.length)]
-  }, [])
+  const photos = usePhotoStore((s) => s.photos)
+  // Sorted id list, so the pick is only re-rolled when the set of uploaded
+  // photos actually changes — not on every unrelated store write.
+  const photoKey = useMemo(() => Object.keys(photos).sort().join('|'), [photos])
 
+  /*
+   * Who fronts the poster. Once the user has uploaded cut-outs, the hero is
+   * always one of those — a real PNG beats a procedural render every time. With
+   * an empty photo library we fall back to the vector figure, so the page is
+   * never blank on a first visit.
+   */
+  const pick = useMemo(() => {
+    const uploaded = ALL_PLAYERS.filter((entry) => photos[entry.player.id])
+    const pool = uploaded.length > 0 ? uploaded : heroCandidates()
+    return pool[Math.floor(Math.random() * pool.length)]
+  }, [photoKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const heroPhoto = pick ? photos[pick.player.id] : undefined
   const firstTeam = TEAMS[0]?.slug ?? ''
 
   const enterAlbum = useCallback(() => {
@@ -30,8 +58,8 @@ export default function Landing() {
   }, [navigate, firstTeam, reduced])
 
   return (
-    <main className="grain relative dvh-screen w-full overflow-hidden bg-indigo-deep text-white">
-      {/* ── Background: indigo → electric cyan with an oversized right curve ── */}
+    <main className="relative dvh-screen w-full overflow-hidden bg-acid text-white">
+      {/* ── Field: lime, with the green panel curving in from the right ──── */}
       <svg
         className="absolute inset-0 h-full w-full"
         viewBox="0 0 1000 1000"
@@ -39,158 +67,170 @@ export default function Landing() {
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="lg-base" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#160830" />
-            <stop offset="55%" stopColor="#1B0B3B" />
-            <stop offset="100%" stopColor="#2B1170" />
+          <linearGradient id="poster-lime" x1="0" y1="0" x2="0.85" y2="1">
+            <stop offset="0%" stopColor="#D7F84A" />
+            <stop offset="52%" stopColor="#C8F031" />
+            <stop offset="100%" stopColor="#BCEA20" />
           </linearGradient>
-          <linearGradient id="lg-curve" x1="0.1" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#00E5FF" />
-            <stop offset="70%" stopColor="#0E7BE0" />
-            <stop offset="100%" stopColor="#4B1CC4" />
+          <linearGradient id="poster-green" x1="0" y1="0.1" x2="1" y2="1">
+            <stop offset="0%" stopColor="#1FBE3A" />
+            <stop offset="60%" stopColor="#28CE44" />
+            <stop offset="100%" stopColor="#3CDD53" />
           </linearGradient>
-          <radialGradient id="lg-glow" cx="0.5" cy="0.46" r="0.42">
-            <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#00E5FF" stopOpacity="0" />
+          <radialGradient id="poster-ground" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor="#0B6B1E" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#0B6B1E" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect width="1000" height="1000" fill="url(#lg-base)" />
+
+        <rect width="1000" height="1000" fill="url(#poster-lime)" />
+
+        {/* The signature curve — leftmost at mid-height, so it reads as a disc
+            passing behind the figure rather than a diagonal. */}
+        <path d="M1000,-20 L1000,1020 L636,1020 C566,700 562,330 656,-20 Z" fill="url(#poster-green)" />
+
+        {/* Bright shard: the one piece of asymmetry in the layout. Thrown out to
+            the left so it lands on the lime, where it can actually be seen. */}
+        <path d="M666,368 L286,672 C486,656 606,566 684,470 Z" fill="#41DE45" opacity="0.95" />
         <path
-          d="M1000,-40 L1000,1040 L470,1040 C650,760 720,380 540,-40 Z"
-          fill="url(#lg-curve)"
-          opacity="0.92"
+          d="M664,432 C588,528 478,592 372,650 C506,636 606,578 676,498 Z"
+          fill="#7CF06B"
+          opacity="0.4"
         />
-        <path
-          d="M1000,120 L1000,1040 L700,1040 C820,780 860,420 760,120 Z"
-          fill="#0A0A0F"
-          opacity="0.18"
-        />
-        <path d="M-40,1040 L280,300 L420,1040 Z" fill="#FF2E88" opacity="0.16" />
-        <ellipse cx="500" cy="470" rx="420" ry="420" fill="url(#lg-glow)" />
+
+        {/* Grounds the figure without drawing a hard shadow. */}
+        <ellipse cx="500" cy="985" rx="330" ry="70" fill="url(#poster-ground)" />
       </svg>
 
-      {/* ── Title, deliberately behind the figure ────────────────────────── */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
+      {/* ── Wordmark, deliberately behind the figure ─────────────────────── */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center pl-[11vw] pr-[9vw] sm:pl-[13vw]">
         <motion.p
-          initial={reduced ? false : { opacity: 0, y: -12 }}
+          initial={reduced ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING, delay: 0.05 }}
-          className="label text-[clamp(0.55rem,1.7vw,0.85rem)] tracking-mega text-cyan-electric"
+          className="poster-label on-acid ml-[0.35vw] text-[clamp(0.62rem,1.9vw,1.5rem)] text-white"
         >
-          {EVENT.name}
+          MLBB {EVENT.name}
         </motion.p>
 
         <motion.h1
-          initial={reduced ? false : { opacity: 0, scale: 0.92 }}
+          initial={reduced ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...SPRING, delay: 0.1 }}
-          className="display mt-2 text-[clamp(3rem,15.5vw,11.5rem)] leading-[0.78]"
+          className="poster mt-[0.6vw] text-[clamp(3.2rem,13.4vw,10.5rem)] text-white"
         >
-          <span className="block">MLBB Player</span>
-          <span className="block">Album</span>
+          <span className="block">Player</span>
+          <span className="flex items-end gap-[0.06em]">
+            <span>Album</span>
+            {/* The edition, hung off the baseline of the second line. */}
+            <span className="poster-label pb-[0.14em] text-[0.2em] tracking-[0.06em]">
+              {EVENT.edition}
+            </span>
+          </span>
         </motion.h1>
-
-        <motion.p
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.35 }}
-          className="display mt-1 self-center text-[clamp(1rem,3.6vw,2.2rem)] text-sun sm:self-end sm:pr-[8vw]"
-        >
-          {EVENT.edition}
-        </motion.p>
       </div>
 
-      {/* ── The render, in front of the type ─────────────────────────────── */}
+      {/* ── The figure, in front of the type ─────────────────────────────── */}
       {pick && (
         <motion.div
-          initial={reduced ? false : { opacity: 0, y: 60, scale: 0.96 }}
+          key={pick.player.id}
+          initial={reduced ? false : { opacity: 0, y: 48, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...SPRING, delay: 0.14 }}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center"
         >
-          <HeroRender
-            seed={pick.player.image || pick.player.id}
-            colors={pick.team.colors}
-            number={pick.player.jerseyNumber}
-            title={`Ilustrasi vektor pemain ${pick.player.ign} dari ${pick.team.name}`}
-            className="h-[min(78vh,760px)] w-auto drop-shadow-[0_30px_60px_rgba(0,0,0,0.55)]"
-          />
+          {heroPhoto ? (
+            <img
+              src={heroPhoto}
+              alt={`Foto ${pick.player.ign} dari ${pick.team.name}`}
+              decoding="async"
+              className="h-[min(92vh,940px)] w-auto max-w-[94vw] object-contain object-bottom drop-shadow-[0_28px_46px_rgba(11,80,24,0.34)]"
+            />
+          ) : (
+            <HeroRender
+              seed={pick.player.image || pick.player.id}
+              colors={pick.team.colors}
+              number={pick.player.jerseyNumber}
+              title={`Ilustrasi vektor pemain ${pick.player.ign} dari ${pick.team.name}`}
+              className="h-[min(90vh,900px)] w-auto drop-shadow-[0_28px_46px_rgba(11,80,24,0.34)]"
+            />
+          )}
         </motion.div>
       )}
 
-      {/* Name plate for whoever got picked — keeps the render honest. */}
-      {pick && (
-        <motion.p
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="label absolute bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[8px] text-white/55"
-        >
-          {pick.player.ign} · {pick.team.shortName}
-        </motion.p>
-      )}
+      {/* ── Left rail: badge + dates ─────────────────────────────────────── */}
+      <div className="absolute inset-y-0 left-1.5 z-30 flex flex-col items-center gap-6 py-3 sm:left-4 sm:py-5">
+        {/* The die-cut event tab. White card, gold cup, year, event tag. */}
+        <div className="flex w-[38px] shrink-0 flex-col items-center gap-1 rounded-[14px] bg-white px-1 pb-2 pt-2.5 shadow-[0_6px_18px_-6px_rgba(12,60,10,0.45)] sm:w-[46px] sm:rounded-[18px]">
+          <Trophy title="Trofi Esports World Cup" className="h-6 w-auto sm:h-8" />
+          <span className="poster vertical-rail-down text-[15px] leading-none text-grass-dark sm:text-[19px]">
+            26
+          </span>
+          <span className="poster-label text-[6px] text-ink/80 sm:text-[7px]">EWC</span>
+        </div>
 
-      {/* ── Left rail ────────────────────────────────────────────────────── */}
-      <div className="absolute left-2 top-0 z-30 flex h-full flex-col items-center justify-start gap-6 py-4 sm:left-5">
-        <AlbumLogo
-          title="Lambang MLBB Player Album 2026"
-          className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
-        />
-        <div className="vertical-rail label flex items-center gap-6 text-[9px] tracking-mega text-white/70">
-          <span>{EVENT.dateRangeLabel}</span>
-          <span aria-hidden="true" className="h-6 w-px bg-white/30" />
+        {/* `.vertical-rail` is rotated 180°, which reverses the flex order on
+            screen — hence city first in the markup, dates first on the page. */}
+        <div className="vertical-rail poster-label on-acid flex items-center gap-5 text-[clamp(7px,0.85vw,11px)] text-white">
           <span>
             {EVENT.city} · {EVENT.countryCode}
           </span>
+          <span aria-hidden="true" className="h-5 w-px bg-white/60" />
+          <span>{EVENT.dateRangeLabel}</span>
         </div>
       </div>
 
-      {/* ── Right rail ───────────────────────────────────────────────────── */}
-      <div className="absolute right-2 top-0 z-30 flex h-full items-center sm:right-5">
-        <div className="vertical-rail label flex items-center gap-4 text-[9px] tracking-mega text-white/70">
+      {/* ── Right rail: the numbers, and an honest asterisk ──────────────── */}
+      <div className="absolute inset-y-0 right-1.5 z-30 flex flex-col items-center justify-start gap-5 py-3 sm:right-4 sm:py-5">
+        <div className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[7px] bg-white/25 sm:h-8 sm:w-8">
+          <span className="poster text-[13px] leading-none text-white sm:text-[15px]">26</span>
+        </div>
+        <div className="vertical-rail-down poster-label on-acid flex items-center gap-5 text-[clamp(7px,0.85vw,11px)] text-white">
           <span>{EVENT.teamsAtEvent} Teams</span>
-          <span aria-hidden="true" className="h-8 w-px bg-white/25" />
+          <span aria-hidden="true" className="h-5 w-px bg-white/60" />
           <span>{EVENT.playersAtEvent} Players</span>
-          <span aria-hidden="true" className="h-8 w-px bg-white/25" />
-          <span className="text-sun">*We only have {TEAMS.length}</span>
+          <span aria-hidden="true" className="h-5 w-px bg-white/60" />
+          <span>*We only have {TEAMS.length}</span>
         </div>
       </div>
 
-      {/* ── Spinning seal ────────────────────────────────────────────────── */}
+      {/* ── The seal ─────────────────────────────────────────────────────── */}
       <motion.div
-        initial={reduced ? false : { opacity: 0, scale: 0.8 }}
+        initial={reduced ? false : { opacity: 0, scale: 0.82 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ ...SPRING, delay: 0.4 }}
-        className="absolute left-[6%] top-[16%] z-30 hidden text-white/85 sm:block"
+        className="absolute left-[61%] top-[11%] z-30 hidden text-white sm:block"
       >
-        <RotatingStamp className="h-24 w-24 lg:h-32 lg:w-32" />
+        <RotatingStamp className="h-[9vw] max-h-[104px] w-[9vw] max-w-[104px]" />
       </motion.div>
 
       {/* ── CTA ──────────────────────────────────────────────────────────── */}
       <motion.div
-        initial={reduced ? false : { opacity: 0, y: 20 }}
+        initial={reduced ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING, delay: 0.28 }}
-        className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2.5"
+        className="absolute inset-x-0 bottom-[max(1.6rem,calc(env(safe-area-inset-bottom)+0.75rem))] z-30 flex flex-col items-center gap-3"
       >
         <button
           type="button"
           onClick={enterAlbum}
-          className="group inline-flex min-h-[52px] items-center gap-3 rounded-pill border border-white/80 bg-white/5 px-8 py-3.5 label text-[11px] tracking-mega text-white backdrop-blur-md transition-all duration-200 hover:scale-[1.05] hover:bg-white hover:text-indigo-deep active:scale-100"
+          className="pill-poster poster-label text-[clamp(9px,1.05vw,13px)]"
         >
-          Open album
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-            <path
-              d="M4 12h15m0 0-6-6m6 6-6 6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          Open Album
         </button>
-        <p className="label text-[8px] text-white/45">Unofficial fan project*</p>
+
+        {/* Footnote and the way in to the photo library, on one line so the
+            stack under the CTA stays as shallow as the reference's. */}
+        <p className="poster-label on-acid flex items-center gap-2 text-[clamp(6px,0.75vw,9px)] text-white/90">
+          Unofficial Album*
+          <span aria-hidden="true" className="h-2 w-px bg-white/50" />
+          <Link
+            to="/foto"
+            className="underline decoration-white/45 underline-offset-4 transition-colors hover:decoration-white"
+          >
+            {heroPhoto ? `Foto: ${pick?.player.ign} · kelola` : 'Upload foto pemain'}
+          </Link>
+        </p>
       </motion.div>
 
       {/* ── Exit wipe ────────────────────────────────────────────────────── */}
