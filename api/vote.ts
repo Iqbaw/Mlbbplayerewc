@@ -20,9 +20,14 @@ const COOKIE = 'mlbb_fire_identity'
 const STATIC_IDS = new Set(roster.teams.flatMap((team) => team.players.map((player) => player.id)))
 
 function client() {
-  const url = process.env.SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  let url = (process.env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '')
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim()
   if (!url || !key) return null
+  // Strip any accidental path segments (keep only scheme + host)
+  try {
+    const parsed = new URL(url)
+    url = `${parsed.protocol}//${parsed.host}`
+  } catch { /* leave as-is */ }
   return createClient(url, key, { auth: { persistSession: false } })
 }
 
