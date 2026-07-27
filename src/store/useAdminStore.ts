@@ -67,7 +67,12 @@ export const useAdminStore = create<AdminStore>((set) => ({
     set({ error: null })
     const { data, error } = await supabase.auth.signInWithPassword({ email: trimmed, password })
     if (error) {
-      set({ error: error.message })
+      // Supabase returns "Invalid path specified in request URL" when the
+      // project URL is malformed (e.g. trailing slash or extra path segments).
+      const msg = /invalid.*path/i.test(error.message)
+        ? 'URL Supabase salah format. Cek VITE_SUPABASE_URL di environment — harus berupa https://<project>.supabase.co (tanpa trailing slash atau path tambahan).'
+        : error.message
+      set({ error: msg })
       return false
     }
     // onAuthStateChange resolves the role, but resolve it here too so the UI

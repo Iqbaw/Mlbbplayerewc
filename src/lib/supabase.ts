@@ -1,7 +1,28 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+/**
+ * Normalize the Supabase project URL:
+ * - Trim whitespace
+ * - Remove trailing slashes (avoids "//auth/v1/token" double-slash 404)
+ * - Remove any accidental path segments appended to the base
+ *
+ * The correct value is always `https://<project-ref>.supabase.co`
+ */
+function normalizeUrl(raw: string | undefined): string {
+  if (!raw) return ''
+  let u = raw.trim().replace(/\/+$/, '')
+  // If someone accidentally pasted the full REST URL, strip paths like /rest/v1 or /auth/v1
+  try {
+    const parsed = new URL(u)
+    u = `${parsed.protocol}//${parsed.host}`
+  } catch {
+    // not a valid URL — return as-is and let createClient fail gracefully
+  }
+  return u
+}
+
+const url = normalizeUrl(import.meta.env.VITE_SUPABASE_URL)
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim()
 
 /**
  * Null is intentional: the checked-in project remains previewable without
