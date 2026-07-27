@@ -12,14 +12,26 @@ const ACCEPT_IMAGE = 'image/png,image/webp,image/jpeg,image/avif'
 const ACCEPT_PLAYER_IMAGE = 'image/png,image/webp'
 
 export default function Admin() {
-  const { ready, isAdmin, session, error, initialize, sendMagicLink, signOut } = useAdminStore()
+  const { ready, isAdmin, session, error, initialize, signInWithPassword, sendMagicLink, signOut } =
+    useAdminStore()
   const { teams, hydrate } = useContentStore()
+  const [email, setEmail] = useState(ABSOLUTE_ADMIN_EMAIL)
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
 
   useEffect(() => {
     void initialize()
     void hydrate()
   }, [initialize, hydrate])
+
+  const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSubmitting(true)
+    await signInWithPassword(email, password)
+    setPassword('')
+    setSubmitting(false)
+  }
 
   if (!ready) return <AdminShell><p className="animate-pulse text-white/60">Memeriksa sesi admin…</p></AdminShell>
 
@@ -41,25 +53,68 @@ export default function Admin() {
       <AdminShell>
         <div className="w-full max-w-md rounded-3xl border border-white/12 bg-white/[0.04] p-6 sm:p-8">
           <p className="poster-label text-[9px] text-acid">Secure admin access</p>
-          <h1 className="poster mt-2 text-4xl text-white">Masuk tanpa password</h1>
-          <p className="mt-4 text-sm leading-relaxed text-white/60">
-            Hanya <strong className="text-white">{ABSOLUTE_ADMIN_EMAIL}</strong> yang mendapat role
-            admin. Link masuk dikirim lewat Supabase Auth dan semua mutasi diverifikasi lagi oleh RLS.
+          <h1 className="poster mt-2 text-4xl text-white">Login admin</h1>
+          <p className="mt-3 text-sm leading-relaxed text-white/60">
+            Masuk dengan email &amp; password admin. Hanya{' '}
+            <strong className="text-white">{ABSOLUTE_ADMIN_EMAIL}</strong> yang mendapat role admin;
+            semua mutasi tetap diverifikasi ulang oleh RLS.
           </p>
+
+          <form onSubmit={submitLogin} className="mt-6 space-y-3">
+            <label className="block">
+              <span className="poster-label text-[8px] text-white/50">Email</span>
+              <input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="mt-1 w-full rounded-xl border border-white/12 bg-black/25 px-3 py-3 text-sm text-white placeholder:text-white/30"
+                placeholder="email@domain.com"
+              />
+            </label>
+            <label className="block">
+              <span className="poster-label text-[8px] text-white/50">Password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="mt-1 w-full rounded-xl border border-white/12 bg-black/25 px-3 py-3 text-sm text-white placeholder:text-white/30"
+                placeholder="••••••••"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="poster-label w-full rounded-pill bg-acid px-5 py-4 text-[10px] text-ink disabled:opacity-60"
+            >
+              {submitting ? 'Memproses…' : 'Masuk'}
+            </button>
+          </form>
+
           {session && (
             <p className="mt-3 rounded-xl border border-sun/30 bg-sun/10 p-3 text-xs text-sun">
-              Sesi {session.user.email} bukan admin mutlak.
+              Sesi {session.user.email} bukan admin mutlak.{' '}
+              <button type="button" onClick={() => void signOut()} className="underline">
+                Keluar
+              </button>
             </p>
           )}
-          <button
-            type="button"
-            onClick={async () => setSent(await sendMagicLink(ABSOLUTE_ADMIN_EMAIL))}
-            className="poster-label mt-6 w-full rounded-pill bg-acid px-5 py-4 text-[10px] text-ink"
-          >
-            Kirim magic link admin
-          </button>
-          {sent && <p className="mt-3 text-xs text-[#8EFFB1]">Link terkirim. Cek inbox email admin.</p>}
           {error && <p className="mt-3 text-xs text-sun">{error}</p>}
+
+          <div className="mt-6 border-t border-white/10 pt-4">
+            <p className="text-[11px] text-white/40">Lupa password?</p>
+            <button
+              type="button"
+              onClick={async () => setSent(await sendMagicLink(ABSOLUTE_ADMIN_EMAIL))}
+              className="mt-1 text-xs text-acid underline underline-offset-4"
+            >
+              Kirim magic link ke email admin
+            </button>
+            {sent && <p className="mt-2 text-xs text-[#8EFFB1]">Link terkirim. Cek inbox email admin.</p>}
+          </div>
         </div>
       </AdminShell>
     )
