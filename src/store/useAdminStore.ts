@@ -8,6 +8,7 @@ type AdminStore = {
   isAdmin: boolean
   error: string | null
   initialize: () => Promise<void>
+  signInWithPassword: (email: string, password: string) => Promise<boolean>
   sendMagicLink: (email: string) => Promise<boolean>
   signOut: () => Promise<void>
 }
@@ -51,6 +52,32 @@ export const useAdminStore = create<AdminStore>((set) => ({
         set({ session, isAdmin: adminFrom(session, nextRole), ready: true, error: null })
       })
     })
+  },
+
+  signInWithPassword: async (email, password) => {
+    if (!supabase) {
+      set({ error: 'Supabase belum terhubung. Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY.' })
+      return false
+    }
+    const trimmed = email.trim().toLowerCase()
+    if (!trimmed || !password) {
+      set({ error: 'Email dan password wajib diisi.' })
+      return false
+    }
+    set({ error: null })
+    const { data, error } = await supabase.auth.signInWithPassword({ email: trimmed, password })
+    if (error) {
+      set({ error: error.message })
+      return false
+    }
+    // onAuthStateChange resolves the role, but resolve it here too so the UI
+    // flips to the dashboard immediately without waiting for the event.
+    const role = await resolveRole(data.session)
+    set({ session: data.session, isAdmin: adminFrom(data.session, role), ready: true })
+    if (!adminFrom(data.session, role)) {
+      set({ error: 'Akun ini bukan admin mutlak.' })
+    }
+    return true
   },
 
   sendMagicLink: async (email) => {
