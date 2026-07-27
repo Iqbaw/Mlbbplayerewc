@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import type { CardLayout } from '@/data/types'
+import type { CardLayout, LogoLayout } from '@/data/types'
+import { DEFAULT_LOGO_LAYOUT, clampLogoLayout } from '@/data/types'
 import { hexToChannels } from '@/data/teams'
 import { useAlbumStore, useTeamProgress } from '@/store/useAlbumStore'
 import { useAdminStore } from '@/store/useAdminStore'
@@ -30,6 +31,7 @@ export default function Album() {
   const [detailIndex, setDetailIndex] = useState<number | null>(null)
   const [direction, setDirection] = useState(1)
   const [layouts, setLayouts] = useState<Record<string, CardLayout>>({})
+  const [logoLayout, setLogoLayout] = useState<LogoLayout>(DEFAULT_LOGO_LAYOUT)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -48,6 +50,7 @@ export default function Album() {
   useEffect(() => {
     if (!team) return
     setLayouts(Object.fromEntries(team.players.map((p, i) => [p.id, p.layout ?? defaultLayout(i, team.slug, p.id)])))
+    setLogoLayout(team.logoLayout ?? DEFAULT_LOGO_LAYOUT)
     setSelectedId(null)
   }, [team])
 
@@ -89,12 +92,19 @@ export default function Album() {
     setLayouts((value) => ({ ...value, [id]: layout }))
   }, [])
 
+  const handleLogoLayoutChange = useCallback((layout: LogoLayout) => {
+    setLogoLayout(layout)
+  }, [])
+
   if (!team || !teamSlug) return <NotFound />
   const detailPlayer = detailIndex === null ? null : team.players[detailIndex] ?? null
   const selected = selectedId ? layouts[selectedId] : undefined
   const patchSelected = (patch: Partial<CardLayout>) => {
     if (!selectedId || !selected) return
     setLayouts((value) => ({ ...value, [selectedId]: clampLayout({ ...selected, ...patch }) }))
+  }
+  const patchLogo = (patch: Partial<LogoLayout>) => {
+    setLogoLayout((value) => clampLogoLayout({ ...value, ...patch }))
   }
 
   return (
@@ -138,7 +148,7 @@ export default function Album() {
       {arranging && (
         <div className="sticky top-[61px] z-40 border-b border-acid/30 bg-[#10100d]/95 px-3 py-2 backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-2">
-            <span className="poster-label mr-2 text-[8px] text-acid">Drag card untuk pindah</span>
+            <span className="poster-label mr-2 text-[8px] text-acid">Drag card / logo untuk pindah</span>
             {selected ? <>
               <button className="pill h-9 min-h-0 px-3" onClick={() => patchSelected({ x: selected.x - 1 })}>←</button>
               <button className="pill h-9 min-h-0 px-3" onClick={() => patchSelected({ y: selected.y - 1 })}>↑</button>
@@ -150,7 +160,21 @@ export default function Album() {
               <button className="pill h-9 min-h-0 px-3" onClick={() => patchSelected({ w: selected.w + 0.5 })}>+ size</button>
               <button className="pill h-9 min-h-0 px-3" onClick={() => patchSelected({ z: selected.z + 1 })}>Bring front</button>
             </> : <span className="text-xs text-white/45">Pilih satu card</span>}
-            <button className="poster-label rounded-pill bg-acid px-4 py-2.5 text-[8px] text-ink" onClick={async () => { const result = await saveLayouts(team, layouts); setSaveNote(result.ok ? 'Layout tersimpan' : result.error); setTimeout(() => setSaveNote(null), 2200) }}>Simpan layout</button>
+
+            {/* Crest controls stay visible: the logo has no selection state, and
+                nudging by keyboard-free taps is the only precise option on a
+                phone, where dragging a percentage is fiddly. */}
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-white/20 sm:block" />
+            <span className="poster-label text-[8px] text-white/50">Logo</span>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ x: logoLayout.x - 1 })}>←</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ y: logoLayout.y - 1 })}>↑</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ y: logoLayout.y + 1 })}>↓</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ x: logoLayout.x + 1 })}>→</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ w: logoLayout.w - 1 })}>− size</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => patchLogo({ w: logoLayout.w + 1 })}>+ size</button>
+            <button className="pill h-9 min-h-0 px-3" onClick={() => setLogoLayout(DEFAULT_LOGO_LAYOUT)}>Reset logo</button>
+
+            <button className="poster-label rounded-pill bg-acid px-4 py-2.5 text-[8px] text-ink" onClick={async () => { const result = await saveLayouts(team, layouts, logoLayout); setSaveNote(result.ok ? 'Layout tersimpan' : result.error); setTimeout(() => setSaveNote(null), 2200) }}>Simpan layout</button>
             {saveNote && <span className="text-xs text-acid">{saveNote}</span>}
           </div>
         </div>
@@ -159,7 +183,7 @@ export default function Album() {
       <main ref={stageRef} className="relative px-3 pb-24 pt-5 sm:px-6 md:pt-7">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={team.slug} initial={{ opacity: 0, x: direction * 38 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -direction * 38 }} transition={{ duration: reduced ? 0 : 0.22 }}>
-            <AlbumStage team={team} onOpenDetail={setDetailIndex} editing={arranging} layouts={layouts} onLayoutChange={handleLayoutChange} selectedId={selectedId} onSelect={setSelectedId} />
+            <AlbumStage team={team} onOpenDetail={setDetailIndex} editing={arranging} layouts={layouts} onLayoutChange={handleLayoutChange} selectedId={selectedId} onSelect={setSelectedId} logoLayout={logoLayout} onLogoLayoutChange={handleLogoLayoutChange} />
           </motion.div>
         </AnimatePresence>
       </main>

@@ -39,6 +39,10 @@ function isImagePath(image: string): boolean {
  */
 const BREAKOUT_PCT = 18
 
+/** Thickness of the white die-cut frame. Single source of truth: the frame
+    overlay and the breakout clip below both derive from it. */
+const FRAME_PX = 6
+
 const ART_BOX = {
   left: 0,
   right: 0,
@@ -50,7 +54,18 @@ const ART_BOX = {
    the box height. Everything below it is already drawn by the clipped layer, so
    the breakout layer keeps only the slice above it. */
 const CARD_TOP_IN_BOX = (BREAKOUT_PCT / (100 + BREAKOUT_PCT)) * 100
-const BREAKOUT_CLIP = `inset(0 0 ${(100 - CARD_TOP_IN_BOX).toFixed(3)}% 0)`
+
+/**
+ * The breakout slice reaches FRAME_PX *past* the card's top edge on purpose.
+ *
+ * Clipping exactly at the edge left the frame's own top border painted over the
+ * head, because that border sits inside the card. Extending the slice by the
+ * border thickness puts the head's pixels above it, so the white line runs
+ * behind the head while still showing on either side of it (the cut-out is
+ * transparent there).
+ */
+const BREAKOUT_CLIP =
+  `inset(0 0 calc(${(100 - CARD_TOP_IN_BOX).toFixed(3)}% - ${FRAME_PX}px) 0)`
 
 function StickerCardImpl({
   team,
@@ -218,7 +233,11 @@ function StickerCardImpl({
 
             {/* Reassert the side/bottom frame above the body. The top edge is
                 intentionally behind the breakout slice. */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-[18px] border-[6px] border-white" />
+            <span
+              aria-hidden="true"
+              style={{ borderWidth: FRAME_PX }}
+              className="pointer-events-none absolute inset-0 z-10 rounded-[18px] border-white"
+            />
 
             <span className="absolute inset-x-2.5 bottom-3 z-30">
               <span className="label block truncate text-[7px] text-white/70">
