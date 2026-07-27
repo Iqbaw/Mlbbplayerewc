@@ -103,13 +103,17 @@
 
   /* ── Surfaces ──────────────────────────────────────────────────────── */
 
+  /* No backdrop-filter here on purpose. The album shows six or more pills at
+     once (back, reset, both nav arrows, the teams tray, the arrange controls);
+     each blur is its own compositing pass that has to be re-sampled whenever
+     the artwork behind it changes. A slightly denser flat tint reads the same
+     over busy artwork for a fraction of the cost. */
   .pill {
     @apply inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2 label;
     min-height: 44px; /* WCAG 2.5.5 target size */
     border: 1px solid rgb(255 255 255 / 0.45);
     color: #fff;
-    background: rgb(0 0 0 / 0.28);
-    backdrop-filter: blur(10px);
+    background: rgb(0 0 0 / 0.46);
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
@@ -149,14 +153,19 @@
   }
 
   /* Grain sits above the artwork but below the content. Pure CSS so it costs
-     no network request and can be disabled in one place. */
+     no network request and can be disabled in one place.
+
+     Deliberately NOT `mix-blend-mode: overlay`: a full-viewport blend forces the
+     browser to re-composite the whole stacking context whenever anything
+     underneath changes, which made every card reveal repaint the entire screen.
+     A plain low-opacity texture is indistinguishable here and costs nothing to
+     keep on screen. */
   .grain::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.16;
-    mix-blend-mode: overlay;
+    opacity: 0.1;
     background-image: var(--grain-url);
     background-size: 180px 180px;
   }
