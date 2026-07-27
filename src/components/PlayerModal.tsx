@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Player, Team } from '@/data/types'
 import { ROLE_CHIP, ROLE_LABEL } from '@/data/types'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
 import { useFocusTrap } from '@/lib/useFocusTrap'
 import { copyText, shareOrDownloadNode } from '@/lib/share'
+import { usePhotoStore } from '@/store/usePhotoStore'
 import { Flag } from './Flag'
 import { HeroSilhouette } from './art/HeroSilhouette'
 import { LaneIcon } from './art/LaneIcon'
@@ -28,11 +29,31 @@ const STATUS_TEXT: Record<string, string> = {
 export function PlayerModal({ team, player, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
   const reduced = usePrefersReducedMotion()
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const photo = usePhotoStore((s) => (player ? s.photos[player.id] : undefined))
+  const uploadPhoto = usePhotoStore((s) => s.upload)
+  const removePhoto = usePhotoStore((s) => s.remove)
+
   useFocusTrap(panelRef, Boolean(player), onClose)
+
+  /* Uploading from the detail view is the shortest path from "this card looks
+     wrong" to "fixed", so the control lives right next to the artwork. */
+  const handlePhotoPick = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0]
+      event.target.value = ''
+      if (!file || !player) return
+      setBusy(true)
+      const result = await uploadPhoto(player.id, file)
+      setStatus(result.ok ? 'Foto pemain diperbarui.' : result.error)
+      setBusy(false)
+    },
+    [player, uploadPhoto],
+  )
 
   const shareUrl =
     typeof window === 'undefined' ? '' : `${window.location.origin}/album/${team.slug}`
@@ -95,12 +116,29 @@ export function PlayerModal({ team, player, onClose }: Props) {
                   className="sticker-die-cut relative aspect-[3/4] w-full overflow-hidden bg-white"
                 >
                   <div className="absolute inset-0 overflow-hidden rounded-[10px]">
-                    <Portrait
-                      seed={player.image || player.id}
-                      colors={team.colors}
-                      title={`Ilustrasi vektor ${player.ign}, ${ROLE_LABEL[player.role]} ${team.name}`}
-                      className="absolute inset-0 h-full w-full"
-                    />
+                    {photo ? (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0"
+                          style={{
+                            background: `radial-gradient(120% 90% at 50% 8%, ${team.colors.primary} 0%, ${team.colors.secondary} 62%, #07070C 100%)`,
+                          }}
+                        />
+                        <img
+                          src={photo}
+                          alt={`Foto ${player.ign}, ${ROLE_LABEL[player.role]} ${team.name}`}
+                          className="absolute inset-0 h-full w-full object-contain object-bottom"
+                        />
+                      </>
+                    ) : (
+                      <Portrait
+                        seed={player.image || player.id}
+                        colors={team.colors}
+                        title={`Ilustrasi vektor ${player.ign}, ${ROLE_LABEL[player.role]} ${team.name}`}
+                        className="absolute inset-0 h-full w-full"
+                      />
+                    )}
                     <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/88 via-black/45 to-transparent" />
                     <HeroSilhouette
                       hero={player.signatureHeroes[0] ?? player.ign}
@@ -126,6 +164,47 @@ export function PlayerModal({ team, player, onClose }: Props) {
                       </span>
                     )}
                   </div>
+                </div>
+
+                {/* Photo controls sit under the card, outside `cardRef`, so they
+                    never end up baked into the shared PNG. */}
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => photoInput.current?.click()}
+                    disabled={busy}
+                    className="label flex-1 rounded-pill border border-white/20 bg-white/5 px-3 py-2.5 text-[9px] text-white/85 transition-colors hover:border-acid hover:bg-acid hover:text-ink disabled:opacity-50"
+                  >
+                    {photo ? 'Ganti foto' : 'Upload foto PNG'}
+                  </button>
+                  {photo && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void removePhoto(player.id)
+                        setStatus('Foto pemain dihapus.')
+                      }}
+                      aria-label={`Hapus foto ${player.ign}`}
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-white/70 transition-colors hover:bg-magenta hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                        <path
+                          d="M6 6l12 12M18 6L6 18"
+                          stroke="currentColor"
+                          strokeWidth="2.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  )}
+                  <input
+                    ref={photoInput}
+                    type="file"
+                    accept="image/png,image/webp,image/jpeg,image/avif"
+                    onChange={handlePhotoPick}
+                    className="sr-only"
+                    aria-label={`Upload foto ${player.ign}`}
+                  />
                 </div>
               </div>
 

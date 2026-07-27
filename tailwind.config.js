@@ -23,6 +23,21 @@ export default {
         },
         magenta: '#FF2E88',
         sun: '#FFD200',
+        /* ── Poster palette (landing page) ──────────────────────────────
+           Sampled from the reference key art: an acid lime field, a deep
+           saturated grass green panel on the right, and a brighter leaf
+           green for the shard behind the figure. */
+        acid: {
+          DEFAULT: '#C8F031',
+          light: '#D7F84A',
+          deep: '#B2E512',
+        },
+        grass: {
+          DEFAULT: '#22C33C',
+          light: '#3CDD53',
+          dark: '#0E9B2F',
+        },
+        leaf: '#4BE04F',
         team: {
           primary: channelVar('--team-primary'),
           secondary: channelVar('--team-secondary'),
@@ -31,6 +46,10 @@ export default {
       },
       fontFamily: {
         display: ['Anton', 'Arial Narrow', 'Haettenschweiler', 'Impact', 'sans-serif'],
+        /* The wide grotesk used for the landing poster type. Archivo carries a
+           width axis, so one family covers both the headline (900 / 118%) and
+           the little rail labels (800 / 100%). */
+        poster: ['Archivo', 'Archivo Black', 'Helvetica Neue', 'Arial Black', 'sans-serif'],
         ui: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       borderRadius: {
