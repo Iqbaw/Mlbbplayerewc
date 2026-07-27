@@ -25,6 +25,33 @@ function isImagePath(image: string): boolean {
   return /^(\/|https?:\/\/|blob:|data:)/.test(image)
 }
 
+/**
+ * Head breakout geometry.
+ *
+ * The cut-out is painted twice: once inside the clipped card (body, behind the
+ * white frame) and once above the frame (head). Both copies MUST share the exact
+ * same box, otherwise `object-contain` scales them differently and the head
+ * lands offset from the body — which reads as a second, detached head.
+ *
+ * So the artwork box is defined once here and reused by both layers: it starts
+ * BREAKOUT_PCT above the card and is that much taller, with the image bottom
+ * pinned to the card bottom (`object-bottom`).
+ */
+const BREAKOUT_PCT = 18
+
+const ART_BOX = {
+  left: 0,
+  right: 0,
+  top: `-${BREAKOUT_PCT}%`,
+  height: `${100 + BREAKOUT_PCT}%`,
+} as const
+
+/* Where the card's top edge falls inside that taller box, as a percentage of
+   the box height. Everything below it is already drawn by the clipped layer, so
+   the breakout layer keeps only the slice above it. */
+const CARD_TOP_IN_BOX = (BREAKOUT_PCT / (100 + BREAKOUT_PCT)) * 100
+const BREAKOUT_CLIP = `inset(0 0 ${(100 - CARD_TOP_IN_BOX).toFixed(3)}% 0)`
+
 export function StickerCard({
   team,
   player,
@@ -115,9 +142,13 @@ export function StickerCard({
           </span>
         ) : (
           <>
-            {/* The clipping layer owns the card silhouette. The cut-out is drawn
-                once inside it, then its top is drawn again above the frame. */}
-            <span className="absolute inset-0 overflow-hidden rounded-[18px] border-[6px] border-white bg-white shadow-sticker">
+            {/* The clipping layer owns the card silhouette. It deliberately has
+                no border: a border would shrink this span's padding box, so the
+                artwork inside would resolve ART_BOX percentages against a
+                smaller basis than the breakout layer (whose containing block is
+                the full card) and the head would land offset. The white frame is
+                drawn by the overlay below instead. */}
+            <span className="absolute inset-0 overflow-hidden rounded-[18px] bg-white shadow-sticker">
               <span
                 className="absolute inset-0"
                 style={{
@@ -125,7 +156,12 @@ export function StickerCard({
                 }}
               />
               {photo ? (
-                <img src={photo} alt={artTitle} className="absolute inset-0 h-full w-full object-contain object-bottom" />
+                <img
+                  src={photo}
+                  alt={artTitle}
+                  style={ART_BOX}
+                  className="absolute w-full object-contain object-bottom"
+                />
               ) : (
                 <Portrait
                   seed={player.image || player.id}
@@ -137,13 +173,15 @@ export function StickerCard({
               <span className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/85 via-black/28 to-transparent" />
             </span>
 
-            {/* Transparent PNG head breakout. Only the upper slice is repeated,
-                so the body stays behind the white frame while hair/head crosses it. */}
+            {/* Transparent PNG head breakout. Shares ART_BOX with the layer
+                above, so the two copies line up pixel-for-pixel and read as one
+                continuous figure; only the slice above the card's top edge is
+                kept, letting hair/head cross the white frame. */}
             {photo && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-[1px] -top-[18%] z-20 h-[118%] overflow-hidden"
-                style={{ clipPath: 'inset(0 0 76% 0)' }}
+                className="pointer-events-none absolute z-20"
+                style={{ ...ART_BOX, clipPath: BREAKOUT_CLIP }}
               >
                 <img src={photo} alt="" className="h-full w-full object-contain object-bottom" />
               </span>
