@@ -82,6 +82,13 @@ export default function Album() {
     '--team-accent': hexToChannels(team.colors.accent),
   } as CSSProperties) : undefined, [team])
 
+  // Stable identity matters: an inline arrow here would change on every Album
+  // render (and the header re-renders on every reveal because of `done`),
+  // defeating AlbumStage's memo and re-rendering all ~22 cards per tap.
+  const handleLayoutChange = useCallback((id: string, layout: CardLayout) => {
+    setLayouts((value) => ({ ...value, [id]: layout }))
+  }, [])
+
   if (!team || !teamSlug) return <NotFound />
   const detailPlayer = detailIndex === null ? null : team.players[detailIndex] ?? null
   const selected = selectedId ? layouts[selectedId] : undefined
@@ -107,7 +114,10 @@ export default function Album() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/35" />
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/20 backdrop-blur-lg">
+      {/* Flat tint instead of backdrop-blur: the header spans the viewport, so
+          its blur had to be re-sampled on every reveal and on every frame of the
+          crest's float animation. */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/55">
         <div className="mx-auto flex max-w-[1450px] items-center justify-between gap-2 px-3 py-2 sm:px-5">
           <Link to="/" className="pill min-w-[44px] px-3">‹ <span className="hidden sm:inline">Home</span></Link>
           <div className="min-w-0 text-center">
@@ -149,7 +159,7 @@ export default function Album() {
       <main ref={stageRef} className="relative px-3 pb-24 pt-5 sm:px-6 md:pt-7">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={team.slug} initial={{ opacity: 0, x: direction * 38 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -direction * 38 }} transition={{ duration: reduced ? 0 : 0.22 }}>
-            <AlbumStage team={team} onOpenDetail={setDetailIndex} editing={arranging} layouts={layouts} onLayoutChange={(id, layout) => setLayouts((value) => ({ ...value, [id]: layout }))} selectedId={selectedId} onSelect={setSelectedId} />
+            <AlbumStage team={team} onOpenDetail={setDetailIndex} editing={arranging} layouts={layouts} onLayoutChange={handleLayoutChange} selectedId={selectedId} onSelect={setSelectedId} />
           </motion.div>
         </AnimatePresence>
       </main>

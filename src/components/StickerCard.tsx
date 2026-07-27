@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Player, Team } from '@/data/types'
 import { ROLE_CHIP, SLOT_CAPTION } from '@/data/types'
@@ -52,7 +52,7 @@ const ART_BOX = {
 const CARD_TOP_IN_BOX = (BREAKOUT_PCT / (100 + BREAKOUT_PCT)) * 100
 const BREAKOUT_CLIP = `inset(0 0 ${(100 - CARD_TOP_IN_BOX).toFixed(3)}% 0)`
 
-export function StickerCard({
+function StickerCardImpl({
   team,
   player,
   index,
@@ -63,7 +63,6 @@ export function StickerCard({
   const photo = isImagePath(player.image) ? player.image : undefined
   const revealed = useIsRevealed(team.slug, player.id)
   const total = useFireTotal(player.id)
-  const loadVotes = useVoteStore((state) => state.load)
   const vote = useVoteStore((state) => state.vote)
   const voting = useVoteStore((state) => Boolean(state.busy[player.id]))
   const reveal = useAlbumStore((state) => state.reveal)
@@ -72,9 +71,27 @@ export function StickerCard({
   const [fires, setFires] = useState<number[]>([])
   const [voteNote, setVoteNote] = useState<string | null>(null)
 
+  /* Warm the image cache while the card is still face-down, during idle time.
+     Decoding a full-size cut-out at the moment of the tap was the single
+     longest frame in the reveal; by then it is already decoded. */
   useEffect(() => {
-    void loadVotes([player.id])
-  }, [loadVotes, player.id])
+    if (!photo || revealed) return
+    const idle = (window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+    }).requestIdleCallback
+    const preload = () => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = photo
+    }
+    if (typeof idle === 'function') {
+      const handle = idle(preload, { timeout: 2500 })
+      return () => (window as unknown as { cancelIdleCallback?: (h: number) => void })
+        .cancelIdleCallback?.(handle)
+    }
+    const timer = window.setTimeout(preload, 900)
+    return () => window.clearTimeout(timer)
+  }, [photo, revealed])
 
   const activate = useCallback(() => {
     if (disabledInteraction) return
@@ -86,9 +103,13 @@ export function StickerCard({
     reveal(team.slug, player.id)
     stickFeedback()
     if (!reduced) {
-      window.setTimeout(() => {
-        burstFromElement(rootRef.current, [team.colors.primary, team.colors.accent, '#fff'], 28)
-      }, 120)
+      // Wait for the reveal to paint before spawning particles, so the confetti
+      // rAF loop never competes with the card's own commit for the same frame.
+      requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          burstFromElement(rootRef.current, [team.colors.primary, team.colors.accent, '#fff'], 16)
+        }, 90)
+      })
     }
   }, [disabledInteraction, revealed, onOpenDetail, index, reveal, team, player.id, reduced])
 
@@ -159,6 +180,8 @@ export function StickerCard({
                 <img
                   src={photo}
                   alt={artTitle}
+                  decoding="async"
+                  draggable={false}
                   style={ART_BOX}
                   className="absolute w-full object-contain object-bottom"
                 />
@@ -183,7 +206,13 @@ export function StickerCard({
                 className="pointer-events-none absolute z-20"
                 style={{ ...ART_BOX, clipPath: BREAKOUT_CLIP }}
               >
-                <img src={photo} alt="" className="h-full w-full object-contain object-bottom" />
+                <img
+                  src={photo}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                  className="h-full w-full object-contain object-bottom"
+                />
               </span>
             )}
 
@@ -199,7 +228,11 @@ export function StickerCard({
                 {player.ign}
               </span>
             </span>
-            <span className="label absolute left-2.5 top-2.5 z-30 inline-flex items-center gap-1 rounded-pill bg-black/55 px-2 py-1 text-[7px] text-white backdrop-blur-sm">
+            {/* Solid, not backdrop-blur: a blur here forced a separate
+                compositing pass per card and was a measurable cost with a dozen
+                cards revealed at once, for an effect nobody can see on a dark
+                chip. */}
+            <span className="label absolute left-2.5 top-2.5 z-30 inline-flex items-center gap-1 rounded-pill bg-black/70 px-2 py-1 text-[7px] text-white">
               <LaneIcon role={player.role} className="h-2.5 w-2.5" />
               {ROLE_CHIP[player.role]}
             </span>
@@ -250,3 +283,11 @@ export function StickerCard({
     </motion.div>
   )
 }
+
+/**
+ * Memoised so a re-render of the stage (team switch, entering arrange mode,
+ * a sibling's reveal) does not re-render every card. Each card already
+ * subscribes to exactly the store slices it needs, so the one that was tapped
+ * updates on its own.
+ */
+export const StickerCard = memo(StickerCardImpl)

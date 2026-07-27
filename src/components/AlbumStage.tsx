@@ -1,8 +1,9 @@
-import { memo, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { motion, type PanInfo } from 'framer-motion'
 import type { CardLayout, Team } from '@/data/types'
 import { clampLayout, defaultLayout } from '@/lib/layout'
 import { staggerContainer, usePrefersReducedMotion } from '@/lib/motion'
+import { useVoteStore } from '@/store/useVoteStore'
 import { StickerCard } from './StickerCard'
 import { TeamMark } from './art/TeamMark'
 
@@ -37,6 +38,14 @@ function AlbumStageImpl({
 }: Props) {
   const reduced = usePrefersReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
+  const loadVotes = useVoteStore((state) => state.load)
+
+  /* Fetch every counter for the team in one request. Doing this per card meant
+     one HTTP round trip *and* one store commit per card (22 of each on a
+     desktop+mobile render pass), which stalled the first interaction. */
+  useEffect(() => {
+    void loadVotes(team.players.map((player) => player.id))
+  }, [loadVotes, team])
 
   const moved = (playerId: string, layout: CardLayout, info: PanInfo) => {
     const box = stageRef.current?.getBoundingClientRect()
@@ -65,13 +74,23 @@ function AlbumStageImpl({
         className="relative mx-auto hidden w-full max-w-[1320px] md:block"
         style={{ height: team.players.length > 11 ? '1050px' : 'calc(100dvh - 5.25rem)', minHeight: team.players.length > 11 ? '900px' : '470px', maxHeight: team.players.length > 11 ? undefined : '820px' }}
       >
+        {/* Centring is declared through motion values, not Tailwind translate
+            classes: an animated transform replaces the whole `transform`
+            property, so the classes would be silently dropped. */}
         <motion.div
-          variants={slotVariant}
-          className="pointer-events-none absolute left-1/2 top-[42%] z-[1] flex w-[19%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
-          animate={reduced || editing ? undefined : { y: ['-50%', 'calc(-50% + 7px)', '-50%'] }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute left-1/2 top-[42%] z-[1] flex w-[19%] items-center justify-center"
+          style={{ x: '-50%', y: '-50%' }}
         >
-          <TeamMark team={team} className="max-h-[220px] w-full" />
+          {/* The float animates a pixel offset so it stays a composited
+              transform. Interpolating `calc(-50% + 7px)` re-parsed a string and
+              wrote a new transform every frame, forever. */}
+          <motion.div
+            className="w-full"
+            animate={reduced || editing ? undefined : { y: [0, 7, 0] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <TeamMark team={team} className="max-h-[220px] w-full" />
+          </motion.div>
         </motion.div>
 
         {team.players.map((player, index) => {
