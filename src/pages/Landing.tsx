@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EVENT, TEAMS, heroCandidates } from '@/data/teams'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
@@ -37,6 +37,38 @@ export default function Landing() {
 
   const heroPhoto = pick && /^(https?:\/\/|\/)/.test(pick.player.image) ? pick.player.image : undefined
   const firstTeam = teams[0]?.slug ?? TEAMS[0]?.slug ?? ''
+
+  /* ── Secret admin access ────────────────────────────────────────────────
+     There is no visible "admin" link on the poster. Two hidden gestures open
+     the studio, so a regular visitor never stumbles into it:
+       1. Tap the trophy badge 5× within 1.6s (works on touch + mouse).
+       2. Type the word "admin" on a physical keyboard. */
+  const tapCount = useRef(0)
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  const secretTap = useCallback(() => {
+    tapCount.current += 1
+    if (tapTimer.current) clearTimeout(tapTimer.current)
+    if (tapCount.current >= 5) {
+      tapCount.current = 0
+      navigate('/admin')
+      return
+    }
+    tapTimer.current = setTimeout(() => {
+      tapCount.current = 0
+    }, 1600)
+  }, [navigate])
+
+  useEffect(() => {
+    let typed = ''
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.length !== 1) return
+      typed = (typed + event.key.toLowerCase()).slice(-5)
+      if (typed === 'admin') navigate('/admin')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate])
 
   const enterAlbum = useCallback(() => {
     if (reduced) {
@@ -150,14 +182,20 @@ export default function Landing() {
 
       {/* ── Left rail: badge + dates ─────────────────────────────────────── */}
       <div className="absolute inset-y-0 left-1.5 z-30 flex flex-col items-center gap-6 py-3 sm:left-4 sm:py-5">
-        {/* The die-cut event tab. White card, gold cup, year, event tag. */}
-        <div className="flex w-[38px] shrink-0 flex-col items-center gap-1 rounded-[14px] bg-white px-1 pb-2 pt-2.5 shadow-[0_6px_18px_-6px_rgba(12,60,10,0.45)] sm:w-[46px] sm:rounded-[18px]">
+        {/* The die-cut event tab. White card, gold cup, year, event tag.
+            Doubles as the hidden admin door: five quick taps opens the studio. */}
+        <button
+          type="button"
+          onClick={secretTap}
+          aria-label="Esports World Cup 2026"
+          className="flex w-[38px] shrink-0 cursor-default flex-col items-center gap-1 rounded-[14px] bg-white px-1 pb-2 pt-2.5 shadow-[0_6px_18px_-6px_rgba(12,60,10,0.45)] outline-none sm:w-[46px] sm:rounded-[18px]"
+        >
           <Trophy title="Trofi Esports World Cup" className="h-6 w-auto sm:h-8" />
           <span className="poster vertical-rail-down text-[15px] leading-none text-grass-dark sm:text-[19px]">
             26
           </span>
           <span className="poster-label text-[6px] text-ink/80 sm:text-[7px]">EWC</span>
-        </div>
+        </button>
 
         {/* `.vertical-rail` is rotated 180°, which reverses the flex order on
             screen — hence city first in the markup, dates first on the page. */}
@@ -209,17 +247,10 @@ export default function Landing() {
           Open Album
         </button>
 
-        {/* Footnote and the way in to the photo library, on one line so the
-            stack under the CTA stays as shallow as the reference's. */}
-        <p className="poster-label on-acid flex items-center gap-2 text-[clamp(6px,0.75vw,9px)] text-white/90">
+        {/* Footnote only. The admin studio has no visible link — it is reached
+            through the hidden gestures wired above. */}
+        <p className="poster-label on-acid text-[clamp(6px,0.75vw,9px)] text-white/90">
           Unofficial Album*
-          <span aria-hidden="true" className="h-2 w-px bg-white/50" />
-          <Link
-            to="/admin"
-            className="underline decoration-white/45 underline-offset-4 transition-colors hover:decoration-white"
-          >
-            Admin studio
-          </Link>
         </p>
       </motion.div>
 
