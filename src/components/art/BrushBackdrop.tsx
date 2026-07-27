@@ -53,13 +53,13 @@ function BrushBackdropImpl({ seed, colors, className }: Props) {
     >
       <defs>
         <linearGradient id={`base${uid}`} x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor={colors.secondary} />
-          <stop offset="60%" stopColor={colors.secondary} />
-          <stop offset="100%" stopColor="#07070C" />
+          <stop offset="0%" stopColor={colors.primary} />
+          <stop offset="72%" stopColor={colors.primary} />
+          <stop offset="100%" stopColor={colors.accent} />
         </linearGradient>
         <linearGradient id={`shard${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={colors.primary} stopOpacity="0.95" />
-          <stop offset="100%" stopColor={colors.primary} stopOpacity="0.35" />
+          <stop offset="0%" stopColor={colors.secondary} stopOpacity="0.88" />
+          <stop offset="100%" stopColor={colors.secondary} stopOpacity="0.42" />
         </linearGradient>
         <radialGradient id={`spot${uid}`} cx="0.5" cy="0.42" r="0.62">
           <stop offset="0%" stopColor="#fff" stopOpacity="0.16" />
@@ -68,9 +68,9 @@ function BrushBackdropImpl({ seed, colors, className }: Props) {
       </defs>
 
       <rect width="1600" height="1000" fill={`url(#base${uid})`} />
-      <path d={shapes[0]} fill={`url(#shard${uid})`} opacity="0.55" />
-      <path d={shapes[1]} fill={colors.primary} opacity="0.28" />
-      <path d={shapes[2]} fill={colors.accent} opacity="0.2" />
+      <path d={shapes[0]} fill={`url(#shard${uid})`} opacity="0.58" />
+      <path d={shapes[1]} fill={colors.secondary} opacity="0.38" />
+      <path d={shapes[2]} fill={colors.accent} opacity="0.24" />
       <rect width="1600" height="1000" fill={`url(#spot${uid})`} />
     </svg>
   )

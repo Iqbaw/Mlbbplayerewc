@@ -240,12 +240,34 @@ function alphaBounds(
   return { x: left, y: top, w, h }
 }
 
+function hasMeaningfulTransparency(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): boolean {
+  try {
+    const data = ctx.getImageData(0, 0, width, height).data
+    let transparent = 0
+    const pixels = width * height
+    // Sampling every fourth pixel keeps large 4K uploads cheap while still
+    // reliably distinguishing a cut-out from an opaque rectangle.
+    for (let pixel = 0; pixel < pixels; pixel += 4) {
+      if (data[pixel * 4 + 3] < 245) transparent += 1
+    }
+    return transparent > pixels * 0.0025
+  } catch {
+    return false
+  }
+}
+
 export type NormaliseResult = {
   blob: Blob
   width: number
   height: number
   /** True when transparent padding was cropped away. */
   trimmed: boolean
+  /** True when the source contains a meaningful transparent area. */
+  hasTransparency: boolean
 }
 
 /**
@@ -278,6 +300,7 @@ export async function normaliseImage(file: File): Promise<NormaliseResult> {
     if (!probeCtx) throw new PhotoError('Canvas tidak tersedia di browser ini.')
     probeCtx.drawImage(source, 0, 0)
 
+    const hasTransparency = hasMeaningfulTransparency(probeCtx, width, height)
     const box = alphaBounds(probeCtx, width, height) ?? { x: 0, y: 0, w: width, h: height }
     const trimmed = box.w !== width || box.h !== height
 
@@ -289,7 +312,7 @@ export async function normaliseImage(file: File): Promise<NormaliseResult> {
     const noWorkNeeded = !trimmed && scale === 1 && (file.type === 'image/png' || file.type === 'image/webp')
     if (noWorkNeeded && file.size <= 1_200_000) {
       // Already small, already lossless, already tight — keep the original bytes.
-      return { blob: file, width: outW, height: outH, trimmed: false }
+      return { blob: file, width: outW, height: outH, trimmed: false, hasTransparency }
     }
 
     const out = document.createElement('canvas')
@@ -305,7 +328,7 @@ export async function normaliseImage(file: File): Promise<NormaliseResult> {
       ? await toBlob(out, 'image/webp', 0.92)
       : await toBlob(out, 'image/png')
 
-    return { blob, width: outW, height: outH, trimmed }
+    return { blob, width: outW, height: outH, trimmed, hasTransparency }
   } finally {
     release()
   }

@@ -1,20 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { TEAMS } from '@/data/teams'
-import { CARDS_PER_TEAM } from '@/data/types'
+import type { Team } from '@/data/types'
 import { useAlbumStore } from '@/store/useAlbumStore'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
 import { useFocusTrap } from '@/lib/useFocusTrap'
-import { TeamCrest } from './art/TeamCrest'
+import { TeamMark } from './art/TeamMark'
 
 type Props = {
+  teams: Team[]
   open: boolean
   activeSlug: string
   onSelect: (slug: string) => void
   onClose: () => void
 }
 
-export function TeamDrawer({ open, activeSlug, onSelect, onClose }: Props) {
+export function TeamDrawer({ teams, open, activeSlug, onSelect, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLUListElement>(null)
   const revealed = useAlbumStore((s) => s.revealed)
@@ -61,16 +61,16 @@ export function TeamDrawer({ open, activeSlug, onSelect, onClose }: Props) {
 
             <div className="flex items-baseline justify-between px-5 pb-3 pt-4">
               <h2 className="display text-2xl text-white">Pilih tim</h2>
-              <p className="label text-white/45">{TEAMS.length} tim · {TEAMS.length * CARDS_PER_TEAM} kartu</p>
+              <p className="label text-white/45">{teams.length} tim · {teams.reduce((sum, team) => sum + team.players.length, 0)} kartu</p>
             </div>
 
             <ul
               ref={railRef}
               className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4"
             >
-              {TEAMS.map((team) => {
+              {teams.map((team) => {
                 const done = revealed[team.slug]?.length ?? 0
-                const complete = done >= CARDS_PER_TEAM
+                const complete = done >= team.players.length
                 const isActive = team.slug === activeSlug
                 return (
                   <li key={team.slug} className="snap-start">
@@ -89,13 +89,7 @@ export function TeamDrawer({ open, activeSlug, onSelect, onClose }: Props) {
                         boxShadow: isActive ? `0 10px 40px -12px ${team.colors.primary}` : undefined,
                       }}
                     >
-                      <TeamCrest
-                        seed={team.crest || team.slug}
-                        label={team.shortName}
-                        colors={team.colors}
-                        decorative
-                        className="h-16 w-auto"
-                      />
+                      <TeamMark team={team} className="h-16 w-16" />
                       <span className="display line-clamp-2 text-[15px] leading-tight text-white">
                         {team.name}
                       </span>
@@ -106,7 +100,7 @@ export function TeamDrawer({ open, activeSlug, onSelect, onClose }: Props) {
                           complete ? 'bg-[#22FF88] text-ink' : 'bg-white/12 text-white/70',
                         ].join(' ')}
                       >
-                        {done}/{CARDS_PER_TEAM}
+                        {done}/{team.players.length}
                       </span>
                     </button>
                   </li>

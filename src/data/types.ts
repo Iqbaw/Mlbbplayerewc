@@ -31,6 +31,15 @@ export type PlayerStats = {
   achievement?: string
 }
 
+export type CardLayout = {
+  /** Normalised design-canvas coordinates (percent), authored by an admin. */
+  x: number
+  y: number
+  w: number
+  rotation: number
+  z: number
+}
+
 export type Player = {
   id: string
   ign: string
@@ -50,6 +59,7 @@ export type Player = {
   isLegend?: boolean
   stats?: PlayerStats
   quality?: DataQuality
+  layout?: CardLayout
 }
 
 export type TeamColors = {
@@ -58,7 +68,11 @@ export type TeamColors = {
   accent: string
 }
 
+export type TeamBackgroundStyle = 'shards' | 'ribbons' | 'solid' | 'image'
+
 export type Team = {
+  /** Supabase row id. Static fallback teams intentionally omit it. */
+  dbId?: string
   slug: string
   name: string
   shortName: string
@@ -66,7 +80,10 @@ export type Team = {
   /** Path/URL to a crest image, or a procedural seed for the vector crest. */
   crest: string
   colors: TeamColors
-  /** Exactly {@link CARDS_PER_TEAM} entries, in slot order. */
+  backgroundUrl?: string
+  backgroundStyle?: TeamBackgroundStyle
+  published?: boolean
+  /** Dynamic teams may contain any number of players. */
   players: Player[]
 }
 

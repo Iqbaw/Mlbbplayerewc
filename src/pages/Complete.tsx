@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { EVENT, TEAMS } from '@/data/teams'
-import { CARDS_PER_TEAM } from '@/data/types'
+import { EVENT } from '@/data/teams'
+import { useContentStore } from '@/store/useContentStore'
 import { useAlbumStore, useTotalProgress } from '@/store/useAlbumStore'
 import { celebrate, stopConfetti } from '@/lib/confetti'
 import { celebrateFeedback } from '@/lib/haptics'
@@ -10,8 +10,6 @@ import { shareLink } from '@/lib/share'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
 import { AlbumLogo } from '@/components/art/AlbumLogo'
 import { Trophy } from '@/components/art/Trophy'
-
-const TOTAL = TEAMS.length * CARDS_PER_TEAM
 
 function formatDuration(fromIso?: string, toIso?: string): string | null {
   if (!fromIso || !toIso) return null
@@ -29,9 +27,14 @@ function formatDuration(fromIso?: string, toIso?: string): string | null {
   return 'kurang dari semenit'
 }
 
-const SHARE_TEXT = `Gue udah ngumpulin semua ${TOTAL} kartu MLBB EWC 2026! Berani nyaingin?`
+function shareText(total: number): string {
+  return `Gue udah ngumpulin semua ${total} kartu MLBB EWC 2026! Berani nyaingin?`
+}
 
 export default function Complete() {
+  const teams = useContentStore((state) => state.teams.filter((team) => team.published !== false))
+  const TOTAL = teams.reduce((sum, team) => sum + team.players.length, 0)
+  const SHARE_TEXT = shareText(TOTAL)
   const total = useTotalProgress()
   const startedAt = useAlbumStore((s) => s.startedAt)
   const completedAt = useAlbumStore((s) => s.completedAt)
@@ -97,7 +100,7 @@ export default function Complete() {
             Kamu baru mengumpulkan <strong className="text-cyan-electric">{total}</strong> dari{' '}
             {TOTAL} kartu. Layar perayaan terbuka otomatis begitu koleksinya penuh.
           </p>
-          <Link to={`/album/${TEAMS[0]?.slug ?? ''}`} className="pill mt-7 inline-flex">
+          <Link to={`/album/${teams[0]?.slug ?? ''}`} className="pill mt-7 inline-flex">
             Lanjut ngumpulin
           </Link>
         </div>
@@ -152,7 +155,7 @@ export default function Complete() {
             {TOTAL}/{TOTAL} kartu
           </span>
           <span className="label rounded-pill border border-white/30 px-4 py-2 text-[10px] text-white">
-            {TEAMS.length} tim
+            {teams.length} tim
           </span>
           {duration && (
             <span className="label rounded-pill border border-white/30 px-4 py-2 text-[10px] text-white">
@@ -183,7 +186,7 @@ export default function Complete() {
           >
             Share hasil
           </button>
-          <Link to={`/album/${TEAMS[0]?.slug ?? ''}`} className="pill px-6">
+          <Link to={`/album/${teams[0]?.slug ?? ''}`} className="pill px-6">
             Lihat album
           </Link>
           <button

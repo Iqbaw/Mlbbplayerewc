@@ -2,9 +2,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EVENT, TEAMS, heroCandidates } from '@/data/teams'
-import type { Player, Team } from '@/data/types'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
-import { usePhotoStore } from '@/store/usePhotoStore'
+import { useContentStore } from '@/store/useContentStore'
 import { HeroRender } from '@/components/art/HeroRender'
 import { RotatingStamp } from '@/components/RotatingStamp'
 import { Trophy } from '@/components/art/Trophy'
@@ -19,34 +18,25 @@ import { Trophy } from '@/components/art/Trophy'
  * the composition holds its proportions from a phone to an ultrawide.
  */
 
-const ALL_PLAYERS: Array<{ player: Player; team: Team }> = TEAMS.flatMap((team) =>
-  team.players.map((player) => ({ player, team })),
-)
-
 export default function Landing() {
   const navigate = useNavigate()
   const reduced = usePrefersReducedMotion()
   const [leaving, setLeaving] = useState(false)
 
-  const photos = usePhotoStore((s) => s.photos)
-  // Sorted id list, so the pick is only re-rolled when the set of uploaded
-  // photos actually changes — not on every unrelated store write.
-  const photoKey = useMemo(() => Object.keys(photos).sort().join('|'), [photos])
+  const teams = useContentStore((state) => state.teams)
+  const contentKey = teams.map((team) => `${team.slug}:${team.players.map((player) => player.image).join(',')}`).join('|')
 
-  /*
-   * Who fronts the poster. Once the user has uploaded cut-outs, the hero is
-   * always one of those — a real PNG beats a procedural render every time. With
-   * an empty photo library we fall back to the vector figure, so the page is
-   * never blank on a first visit.
-   */
+  /* Real CMS cut-outs always win; procedural vector candidates remain the
+     zero-configuration fallback. */
   const pick = useMemo(() => {
-    const uploaded = ALL_PLAYERS.filter((entry) => photos[entry.player.id])
+    const allPlayers = teams.flatMap((team) => team.players.map((player) => ({ player, team })))
+    const uploaded = allPlayers.filter((entry) => /^(https?:\/\/|\/)/.test(entry.player.image))
     const pool = uploaded.length > 0 ? uploaded : heroCandidates()
     return pool[Math.floor(Math.random() * pool.length)]
-  }, [photoKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [contentKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const heroPhoto = pick ? photos[pick.player.id] : undefined
-  const firstTeam = TEAMS[0]?.slug ?? ''
+  const heroPhoto = pick && /^(https?:\/\/|\/)/.test(pick.player.image) ? pick.player.image : undefined
+  const firstTeam = teams[0]?.slug ?? TEAMS[0]?.slug ?? ''
 
   const enterAlbum = useCallback(() => {
     if (reduced) {
@@ -225,10 +215,10 @@ export default function Landing() {
           Unofficial Album*
           <span aria-hidden="true" className="h-2 w-px bg-white/50" />
           <Link
-            to="/foto"
+            to="/admin"
             className="underline decoration-white/45 underline-offset-4 transition-colors hover:decoration-white"
           >
-            {heroPhoto ? `Foto: ${pick?.player.ign} · kelola` : 'Upload foto pemain'}
+            Admin studio
           </Link>
         </p>
       </motion.div>
