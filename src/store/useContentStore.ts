@@ -1,6 +1,15 @@
 import { create } from 'zustand'
 import { TEAMS as STATIC_TEAMS } from '@/data/teams'
-import type { CardLayout, Player, Role, Team, TeamBackgroundStyle } from '@/data/types'
+import type {
+  CardLayout,
+  LandingSettings,
+  LogoLayout,
+  Player,
+  Role,
+  Team,
+  TeamBackgroundStyle,
+} from '@/data/types'
+import { DEFAULT_LANDING_SETTINGS, DEFAULT_LOGO_LAYOUT } from '@/data/types'
 import { withDefaultLayouts } from '@/lib/layout'
 import { safeAssetName, supabase } from '@/lib/supabase'
 
@@ -33,9 +42,20 @@ type DbTeam = {
   logo_url: string | null
   background_url: string | null
   background_style: TeamBackgroundStyle
+  logo_layout: LogoLayout | null
   sort_order: number
   published: boolean
   players?: DbPlayer[]
+}
+
+type DbSettings = {
+  id: string
+  landing_style: LandingSettings['style']
+  landing_color_field: string
+  landing_color_panel: string
+  landing_color_accent: string
+  landing_image_url: string | null
+  landing_overlay: number | string
 }
 
 type Result<T = void> = { ok: true; value?: T } | { ok: false; error: string }
@@ -44,6 +64,7 @@ type NewTeam = Pick<Team, 'slug' | 'name' | 'shortName' | 'region' | 'colors'>
 
 type ContentStore = {
   teams: Team[]
+  settings: LandingSettings
   hydrated: boolean
   loading: boolean
   error: string | null
@@ -54,7 +75,12 @@ type ContentStore = {
   savePlayer: (team: Team, player: Player) => Promise<Result>
   addPlayer: (team: Team, player: Player) => Promise<Result>
   removePlayer: (team: Team, playerId: string) => Promise<Result>
-  saveLayouts: (team: Team, layouts: Record<string, CardLayout>) => Promise<Result>
+  saveSettings: (settings: LandingSettings) => Promise<Result>
+  saveLayouts: (
+    team: Team,
+    layouts: Record<string, CardLayout>,
+    logoLayout?: LogoLayout,
+  ) => Promise<Result>
   uploadAsset: (
     bucket: 'player-images' | 'team-logos' | 'team-backgrounds',
     owner: string,
@@ -66,9 +92,23 @@ function staticTeams(): Team[] {
   return STATIC_TEAMS.map((team) => ({
     ...team,
     backgroundStyle: 'shards' as const,
+    logoLayout: DEFAULT_LOGO_LAYOUT,
     published: true,
     players: withDefaultLayouts(team.players, team.slug),
   }))
+}
+
+function mapSettings(row: DbSettings | null): LandingSettings {
+  if (!row) return DEFAULT_LANDING_SETTINGS
+  const overlay = Number(row.landing_overlay)
+  return {
+    style: row.landing_style ?? DEFAULT_LANDING_SETTINGS.style,
+    colorField: row.landing_color_field ?? DEFAULT_LANDING_SETTINGS.colorField,
+    colorPanel: row.landing_color_panel ?? DEFAULT_LANDING_SETTINGS.colorPanel,
+    colorAccent: row.landing_color_accent ?? DEFAULT_LANDING_SETTINGS.colorAccent,
+    imageUrl: row.landing_image_url ?? undefined,
+    overlay: Number.isFinite(overlay) ? Math.min(1, Math.max(0, overlay)) : 0,
+  }
 }
 
 function mapPlayer(row: DbPlayer): Player {
@@ -104,6 +144,7 @@ function mapTeam(row: DbTeam): Team {
     },
     backgroundUrl: row.background_url ?? undefined,
     backgroundStyle: row.background_style,
+    logoLayout: row.logo_layout ?? DEFAULT_LOGO_LAYOUT,
     published: row.published,
     players: withDefaultLayouts(players, row.slug),
   }
@@ -127,6 +168,17 @@ async function loadRows(): Promise<{ rows: DbTeam[]; error?: string }> {
   return { rows: (data as DbTeam[] | null) ?? [], error: error?.message }
 }
 
+/**
+ * Settings are optional infrastructure: a project that has not run the
+ * landing-settings migration yet simply keeps the shipped palette rather than
+ * surfacing an error on the public poster.
+ */
+async function loadSettings(): Promise<LandingSettings> {
+  if (!supabase) return DEFAULT_LANDING_SETTINGS
+  const { data } = await supabase.from('site_settings').select('*').eq('id', 'landing').maybeSingle()
+  return mapSettings((data as DbSettings | null) ?? null)
+}
+
 function teamRow(team: Team, sortOrder: number) {
   return {
     slug: team.slug,
@@ -139,6 +191,7 @@ function teamRow(team: Team, sortOrder: number) {
     logo_url: team.crest.startsWith('seed:') ? null : team.crest,
     background_url: team.backgroundUrl ?? null,
     background_style: team.backgroundStyle ?? 'shards',
+    logo_layout: team.logoLayout ?? DEFAULT_LOGO_LAYOUT,
     sort_order: sortOrder,
     published: team.published ?? true,
     updated_at: new Date().toISOString(),
@@ -184,12 +237,19 @@ async function syncPlayers(team: Team, teamId: string): Promise<Result> {
 
 export const useContentStore = create<ContentStore>((set, get) => {
   const refresh = async () => {
-    const { rows, error } = await loadRows()
-    set({ teams: mergeTeams(rows), hydrated: true, loading: false, error: error ?? null })
+    const [{ rows, error }, settings] = await Promise.all([loadRows(), loadSettings()])
+    set({
+      teams: mergeTeams(rows),
+      settings,
+      hydrated: true,
+      loading: false,
+      error: error ?? null,
+    })
   }
 
   return {
     teams: staticTeams(),
+    settings: DEFAULT_LANDING_SETTINGS,
     hydrated: false,
     loading: false,
     error: null,
@@ -263,9 +323,32 @@ export const useContentStore = create<ContentStore>((set, get) => {
       return { ok: true }
     },
 
-    saveLayouts: async (team, layouts) => {
+    saveSettings: async (settings) => {
       if (!supabase) return { ok: false, error: 'Supabase belum dikonfigurasi.' }
-      const teamResult = await ensureTeam(team, Math.max(0, get().teams.findIndex((t) => t.slug === team.slug)))
+      const { error } = await supabase.from('site_settings').upsert(
+        {
+          id: 'landing',
+          landing_style: settings.style,
+          landing_color_field: settings.colorField,
+          landing_color_panel: settings.colorPanel,
+          landing_color_accent: settings.colorAccent,
+          landing_image_url: settings.imageUrl ?? null,
+          landing_overlay: settings.overlay,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      )
+      if (error) return { ok: false, error: error.message }
+      set({ settings })
+      return { ok: true }
+    },
+
+    saveLayouts: async (team, layouts, logoLayout) => {
+      if (!supabase) return { ok: false, error: 'Supabase belum dikonfigurasi.' }
+      // The crest position lives on the team row, so pass it through ensureTeam
+      // and it is written by the same action that saves the cards.
+      const withLogo = logoLayout ? { ...team, logoLayout } : team
+      const teamResult = await ensureTeam(withLogo, Math.max(0, get().teams.findIndex((t) => t.slug === team.slug)))
       if (!teamResult.ok || !teamResult.value) return teamResult as Result
       const rows = team.players.map((player, index) =>
         playerRow(teamResult.value!, { ...player, layout: layouts[player.id] ?? player.layout }, index),

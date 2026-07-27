@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { ABSOLUTE_ADMIN_EMAIL } from '@/lib/supabase'
 import { normaliseImage } from '@/lib/photos'
 import { defaultLayout } from '@/lib/layout'
-import { ROLES, type Player, type Role, type Team } from '@/data/types'
+import { ROLES, type LandingSettings, type Player, type Role, type Team } from '@/data/types'
+import { DEFAULT_LANDING_SETTINGS } from '@/data/types'
 import { useAdminStore, supabaseConfigured } from '@/store/useAdminStore'
 import { useContentStore } from '@/store/useContentStore'
+import { PosterBackdrop } from '@/components/art/PosterBackdrop'
 import { TeamMark } from '@/components/art/TeamMark'
 
 const ACCEPT_IMAGE = 'image/png,image/webp,image/jpeg,image/avif'
@@ -178,12 +180,167 @@ function Dashboard({ teams, onSignOut }: { teams: Team[]; onSignOut: () => void 
           </nav>
         </aside>
 
-        <section>
-          {notice && <p className="mb-4 rounded-xl border border-acid/30 bg-acid/10 p-3 text-xs text-acid">{notice}</p>}
+        <section className="space-y-6">
+          {notice && <p className="rounded-xl border border-acid/30 bg-acid/10 p-3 text-xs text-acid">{notice}</p>}
+          <LandingEditor setNotice={setNotice} />
           {active && <TeamEditor key={active.slug} team={active} setNotice={setNotice} />}
         </section>
       </div>
     </main>
+  )
+}
+
+const LANDING_STYLES: { value: LandingSettings['style']; label: string }[] = [
+  { value: 'poster', label: 'Poster (default)' },
+  { value: 'solid', label: 'Warna solid' },
+  { value: 'gradient', label: 'Gradient' },
+  { value: 'image', label: 'Gambar' },
+]
+
+/**
+ * Landing backdrop controls, with a live preview.
+ *
+ * The preview renders the very same `PosterBackdrop` the public poster uses, so
+ * what an admin approves here is exactly what ships — no second implementation
+ * to drift out of sync.
+ */
+function LandingEditor({ setNotice }: { setNotice: (value: string | null) => void }) {
+  const settings = useContentStore((state) => state.settings)
+  const saveSettings = useContentStore((state) => state.saveSettings)
+  const uploadAsset = useContentStore((state) => state.uploadAsset)
+  const [draft, setDraft] = useState<LandingSettings>(settings)
+  const [dirty, setDirty] = useState(false)
+  const imageInput = useRef<HTMLInputElement>(null)
+
+  // Adopt server state until the admin starts editing, so a fresh hydrate does
+  // not silently overwrite unsaved work.
+  useEffect(() => {
+    if (!dirty) setDraft(settings)
+  }, [settings, dirty])
+
+  const patch = (next: Partial<LandingSettings>) => {
+    setDirty(true)
+    setDraft((value) => ({ ...value, ...next }))
+  }
+
+  const pickImage = async (file?: File) => {
+    if (!file) return
+    setNotice('Mengupload background landing…')
+    const result = await uploadAsset('team-backgrounds', 'landing', file)
+    if (!result.ok || !result.value) {
+      setNotice(result.ok ? 'Upload gagal.' : result.error)
+      return
+    }
+    patch({ imageUrl: result.value, style: 'image' })
+    setNotice('Gambar terupload. Klik "Simpan background" untuk menerapkan.')
+  }
+
+  const save = async () => {
+    const result = await saveSettings(draft)
+    if (result.ok) setDirty(false)
+    setNotice(result.ok ? 'Background landing tersimpan.' : result.error)
+  }
+
+  return (
+    <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="poster text-2xl">Background landing</h2>
+        {dirty && <span className="label text-sun">Belum disimpan</span>}
+      </div>
+
+      <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="poster-label text-[8px] text-white/50">Style</span>
+            <select
+              value={draft.style}
+              onChange={(e) => patch({ style: e.target.value as LandingSettings['style'] })}
+              className="mt-1 w-full rounded-xl border border-white/12 bg-ink px-3 py-2.5 text-sm"
+            >
+              {LANDING_STYLES.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+
+          {([
+            ['colorField', 'Warna dasar'],
+            ['colorPanel', 'Warna panel / gradient'],
+            ['colorAccent', 'Warna aksen'],
+          ] as const).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/60">
+              {label}
+              <input
+                type="color"
+                value={draft[key]}
+                onChange={(e) => patch({ [key]: e.target.value } as Partial<LandingSettings>)}
+                className="ml-auto h-7 w-10"
+              />
+            </label>
+          ))}
+
+          <label className="block sm:col-span-2">
+            <span className="poster-label text-[8px] text-white/50">
+              Gelapkan background · {Math.round(draft.overlay * 100)}%
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={draft.overlay}
+              onChange={(e) => patch({ overlay: Number(e.target.value) })}
+              className="mt-2 w-full accent-acid"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button type="button" onClick={() => imageInput.current?.click()} className="pill">
+              Upload gambar
+            </button>
+            {draft.imageUrl && (
+              <button type="button" onClick={() => patch({ imageUrl: undefined, style: 'poster' })} className="pill">
+                Hapus gambar
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => { setDirty(true); setDraft(DEFAULT_LANDING_SETTINGS) }}
+              className="pill"
+            >
+              Reset default
+            </button>
+            <button
+              type="button"
+              onClick={save}
+              className="poster-label rounded-pill bg-acid px-5 py-3 text-[9px] text-ink"
+            >
+              Simpan background
+            </button>
+            <input
+              ref={imageInput}
+              type="file"
+              accept={ACCEPT_IMAGE}
+              className="sr-only"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => void pickImage(e.target.files?.[0])}
+            />
+          </div>
+        </div>
+
+        <div>
+          <p className="poster-label mb-2 text-[8px] text-white/50">Preview</p>
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/12">
+            <PosterBackdrop settings={draft} />
+            <div className="absolute inset-0 flex flex-col justify-center px-4">
+              <p className="poster-label text-[6px] text-white/90">MLBB Esports World Cup</p>
+              <p className="poster text-[clamp(1.1rem,3vw,1.9rem)] leading-[0.95] text-white">
+                Player<br />Album
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 

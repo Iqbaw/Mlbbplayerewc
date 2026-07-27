@@ -70,6 +70,63 @@ export type TeamColors = {
 
 export type TeamBackgroundStyle = 'shards' | 'ribbons' | 'solid' | 'image'
 
+/**
+ * Where a team's crest sits on the album stage, in the same normalised percent
+ * space the player cards use: `x`/`y` are the centre of the mark, `w` its width
+ * as a share of the stage. Percentages so an authored placement holds from a
+ * phone to an ultrawide.
+ */
+export type LogoLayout = {
+  x: number
+  y: number
+  w: number
+}
+
+/** Matches the crest position the stage used before it became editable. */
+export const DEFAULT_LOGO_LAYOUT: LogoLayout = { x: 50, y: 42, w: 19 }
+
+export function clampLogoLayout(layout: LogoLayout): LogoLayout {
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Number.isFinite(value) ? value : min))
+  return {
+    x: Math.round(clamp(layout.x, 2, 98) * 10) / 10,
+    y: Math.round(clamp(layout.y, 2, 98) * 10) / 10,
+    w: Math.round(clamp(layout.w, 4, 60) * 10) / 10,
+  }
+}
+
+/**
+ * How the landing poster's backdrop is drawn.
+ *
+ *  - `poster`   the authored composition: lime field, green panel, bright shard
+ *  - `solid`    one flat colour
+ *  - `gradient` field colour into panel colour
+ *  - `image`    an uploaded photo, cover-fitted
+ */
+export type LandingBackgroundStyle = 'poster' | 'solid' | 'gradient' | 'image'
+
+export type LandingSettings = {
+  style: LandingBackgroundStyle
+  /** The base field colour. */
+  colorField: string
+  /** The curved panel / gradient end colour. */
+  colorPanel: string
+  /** The bright shard highlight. */
+  colorAccent: string
+  imageUrl?: string
+  /** 0–1 darkening pass, so white type stays legible over a photo. */
+  overlay: number
+}
+
+/** The palette the poster shipped with — used until an admin changes it. */
+export const DEFAULT_LANDING_SETTINGS: LandingSettings = {
+  style: 'poster',
+  colorField: '#C8F031',
+  colorPanel: '#28CE44',
+  colorAccent: '#41DE45',
+  overlay: 0,
+}
+
 export type Team = {
   /** Supabase row id. Static fallback teams intentionally omit it. */
   dbId?: string
@@ -82,6 +139,8 @@ export type Team = {
   colors: TeamColors
   backgroundUrl?: string
   backgroundStyle?: TeamBackgroundStyle
+  /** Admin-authored crest placement on the album stage. */
+  logoLayout?: LogoLayout
   published?: boolean
   /** Dynamic teams may contain any number of players. */
   players: Player[]

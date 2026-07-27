@@ -5,6 +5,7 @@ import { EVENT, TEAMS, heroCandidates } from '@/data/teams'
 import { SPRING, usePrefersReducedMotion } from '@/lib/motion'
 import { useContentStore } from '@/store/useContentStore'
 import { HeroRender } from '@/components/art/HeroRender'
+import { PosterBackdrop } from '@/components/art/PosterBackdrop'
 import { RotatingStamp } from '@/components/RotatingStamp'
 import { Trophy } from '@/components/art/Trophy'
 
@@ -24,6 +25,7 @@ export default function Landing() {
   const [leaving, setLeaving] = useState(false)
 
   const teams = useContentStore((state) => state.teams)
+  const settings = useContentStore((state) => state.settings)
   const contentKey = teams.map((team) => `${team.slug}:${team.players.map((player) => player.image).join(',')}`).join('|')
 
   /* Build the pool of swappable players. Real CMS cut-outs (uploaded photos)
@@ -94,49 +96,12 @@ export default function Landing() {
   }, [navigate, firstTeam, reduced])
 
   return (
-    <main className="relative dvh-screen w-full overflow-hidden bg-acid text-white">
-      {/* ── Field: lime, with the green panel curving in from the right ──── */}
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="poster-lime" x1="0" y1="0" x2="0.85" y2="1">
-            <stop offset="0%" stopColor="#D7F84A" />
-            <stop offset="52%" stopColor="#C8F031" />
-            <stop offset="100%" stopColor="#BCEA20" />
-          </linearGradient>
-          <linearGradient id="poster-green" x1="0" y1="0.1" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1FBE3A" />
-            <stop offset="60%" stopColor="#28CE44" />
-            <stop offset="100%" stopColor="#3CDD53" />
-          </linearGradient>
-          <radialGradient id="poster-ground" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0%" stopColor="#0B6B1E" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#0B6B1E" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        <rect width="1000" height="1000" fill="url(#poster-lime)" />
-
-        {/* The signature curve — leftmost at mid-height, so it reads as a disc
-            passing behind the figure rather than a diagonal. */}
-        <path d="M1000,-20 L1000,1020 L636,1020 C566,700 562,330 656,-20 Z" fill="url(#poster-green)" />
-
-        {/* Bright shard: the one piece of asymmetry in the layout. Thrown out to
-            the left so it lands on the lime, where it can actually be seen. */}
-        <path d="M666,368 L286,672 C486,656 606,566 684,470 Z" fill="#41DE45" opacity="0.95" />
-        <path
-          d="M664,432 C588,528 478,592 372,650 C506,636 606,578 676,498 Z"
-          fill="#7CF06B"
-          opacity="0.4"
-        />
-
-        {/* Grounds the figure without drawing a hard shadow. */}
-        <ellipse cx="500" cy="985" rx="330" ry="70" fill="url(#poster-ground)" />
-      </svg>
+    <main
+      className="relative dvh-screen w-full overflow-hidden text-white"
+      style={{ backgroundColor: settings.colorField }}
+    >
+      {/* Backdrop palette and style are admin-authored; see /admin. */}
+      <PosterBackdrop settings={settings} />
 
       {/* ── Wordmark, deliberately behind the figure ─────────────────────── */}
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center pl-[11vw] pr-[9vw] sm:pl-[13vw]">
