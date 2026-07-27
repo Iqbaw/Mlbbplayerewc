@@ -11,7 +11,12 @@ const NotFound = lazy(() => import('@/pages/NotFound'))
 
 function RouteAnnouncer() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo({ top: 0, behavior: 'auto' }), [pathname])
+  useEffect(() => {
+    // Block body on purpose: an implicit arrow return would hand React whatever
+    // window.scrollTo() evaluates to as the effect's "cleanup", which React
+    // later tries to call — crashing with "destroy is not a function".
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname])
   return null
 }
 
