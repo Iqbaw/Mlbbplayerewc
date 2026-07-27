@@ -1,23 +1,17 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { TEAMS } from '@/data/teams'
-import { usePhotoStore } from '@/store/usePhotoStore'
+import { useAdminStore } from '@/store/useAdminStore'
+import { useContentStore } from '@/store/useContentStore'
 import Landing from '@/pages/Landing'
 
-// The landing page is the entry point and stays in the main chunk; everything
-// else loads on navigation, which keeps first paint cheap.
 const Album = lazy(() => import('@/pages/Album'))
 const Complete = lazy(() => import('@/pages/Complete'))
-const Photos = lazy(() => import('@/pages/Photos'))
+const Admin = lazy(() => import('@/pages/Admin'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
 function RouteAnnouncer() {
   const { pathname } = useLocation()
-  useEffect(() => {
-    // Route changes in a SPA are silent for screen readers and reset no scroll
-    // position; both are fixed here.
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
+  useEffect(() => window.scrollTo({ top: 0, behavior: 'auto' }), [pathname])
   return null
 }
 
@@ -29,16 +23,18 @@ function Loading() {
   )
 }
 
-export default function App() {
-  const firstTeam = TEAMS[0]?.slug ?? ''
-  const hydratePhotos = usePhotoStore((s) => s.hydrate)
+function AlbumIndex() {
+  const teams = useContentStore((state) => state.teams)
+  return teams[0] ? <Navigate to={`/album/${teams[0].slug}`} replace /> : <NotFound />
+}
 
-  // Uploaded photos live in IndexedDB, so they can only be read asynchronously.
-  // Kick that off once on boot — the landing hero and every sticker swap to the
-  // real photo as soon as it resolves.
+export default function App() {
+  const initializeAdmin = useAdminStore((state) => state.initialize)
+  const hydrateContent = useContentStore((state) => state.hydrate)
+
   useEffect(() => {
-    void hydratePhotos()
-  }, [hydratePhotos])
+    void Promise.all([initializeAdmin(), hydrateContent()])
+  }, [initializeAdmin, hydrateContent])
 
   return (
     <>
@@ -46,15 +42,12 @@ export default function App() {
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route
-            path="/album"
-            element={firstTeam ? <Navigate to={`/album/${firstTeam}`} replace /> : <NotFound />}
-          />
+          <Route path="/album" element={<AlbumIndex />} />
           <Route path="/album/:teamSlug" element={<Album />} />
           <Route path="/complete" element={<Complete />} />
-          <Route path="/foto" element={<Photos />} />
-          {/* English alias — the page is linked from a few places. */}
-          <Route path="/photos" element={<Navigate to="/foto" replace />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/foto" element={<Navigate to="/admin" replace />} />
+          <Route path="/photos" element={<Navigate to="/admin" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

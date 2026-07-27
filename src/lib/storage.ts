@@ -8,15 +8,17 @@
  * state updates in one frame.
  */
 
-export const ALBUM_KEY = 'mlbb_ewc26_album_v1'
+import { TEAMS } from '@/data/teams'
+
+export const ALBUM_KEY = 'mlbb_ewc26_album_v2'
 export const COUNTS_KEY = 'mlbb_ewc26_counts_v1'
 
 /** Older key names, newest-first. Read once on boot, then dropped. */
-const LEGACY_ALBUM_KEYS: string[] = []
+const LEGACY_ALBUM_KEYS: string[] = ['mlbb_ewc26_album_v1']
 const LEGACY_COUNTS_KEYS: string[] = []
 
 export type AlbumState = {
-  revealed: Record<string, number[]>
+  revealed: Record<string, string[]>
   completedAt?: string
   /** First time the user opened the album — powers "completion time". */
   startedAt?: string
@@ -73,18 +75,25 @@ function migrateAlbum(value: unknown): AlbumState {
   if (!value || typeof value !== 'object') return { ...EMPTY_ALBUM }
   const v = value as Partial<AlbumState> & Record<string, unknown>
 
-  const revealed: Record<string, number[]> = {}
+  const revealed: Record<string, string[]> = {}
   const src = v.revealed
   if (src && typeof src === 'object' && !Array.isArray(src)) {
     for (const [slug, list] of Object.entries(src as Record<string, unknown>)) {
       if (!Array.isArray(list)) continue
+      const fallbackTeam = TEAMS.find((team) => team.slug === slug)
       const clean = Array.from(
         new Set(
           list
-            .map((n) => (typeof n === 'number' ? n : Number.NaN))
-            .filter((n) => Number.isInteger(n) && n >= 0),
+            .map((value) => {
+              if (typeof value === 'string' && value.length > 0) return value
+              if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+                return fallbackTeam?.players[value]?.id
+              }
+              return undefined
+            })
+            .filter((value): value is string => Boolean(value)),
         ),
-      ).sort((a, b) => a - b)
+      )
       if (clean.length) revealed[slug] = clean
     }
   }

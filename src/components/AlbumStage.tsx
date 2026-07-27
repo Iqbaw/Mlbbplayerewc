@@ -1,135 +1,159 @@
-import { memo, type CSSProperties } from 'react'
-import { motion } from 'framer-motion'
-import type { Team } from '@/data/types'
-import { SLOT_CAPTION } from '@/data/types'
+import { memo, useRef } from 'react'
+import { motion, type PanInfo } from 'framer-motion'
+import type { CardLayout, Team } from '@/data/types'
+import { clampLayout, defaultLayout } from '@/lib/layout'
 import { staggerContainer, usePrefersReducedMotion } from '@/lib/motion'
 import { StickerCard } from './StickerCard'
-import { TeamCrest } from './art/TeamCrest'
+import { TeamMark } from './art/TeamMark'
 
 type Props = {
   team: Team
   onOpenDetail: (index: number) => void
+  editing?: boolean
+  layouts?: Record<string, CardLayout>
+  onLayoutChange?: (playerId: string, layout: CardLayout) => void
+  selectedId?: string | null
+  onSelect?: (playerId: string) => void
 }
 
-/**
- * Per-slot vertical offset and tilt. Fixed values (not random) so a given slot
- * always sits in the same place — the composition is part of the design, and a
- * card that jumped on every render would be unusable.
- *
- * Reads as a team photo: back row of four flanking the crest, front row of
- * seven. Offsets are only applied from `md` up; below that the stage becomes a
- * plain two-column grid and only the tilt survives.
- */
-const SCATTER: ReadonlyArray<{ dy: number; rot: number }> = [
-  { dy: 0, rot: -3.2 }, //  0 EXP
-  { dy: 24, rot: 2.4 }, //  1 JUNGLE
-  { dy: 20, rot: -1.8 }, //  2 MID
-  { dy: -4, rot: 3.6 }, //  3 GOLD
-  { dy: 14, rot: -2.6 }, //  4 ROAM
-  { dy: -6, rot: 1.9 }, //  5 SUB 1
-  { dy: 18, rot: -3.8 }, //  6 SUB 2
-  { dy: 2, rot: 2.8 }, //  7 SUB 3
-  { dy: 22, rot: -1.4 }, //  8 COACH
-  { dy: -2, rot: 3.1 }, //  9 ANALYST
-  { dy: 12, rot: -2.2 }, // 10 LEGEND
-]
-
-/** Back row, split either side of the crest. */
-const TOP_LEFT = [0, 1] as const
-const TOP_RIGHT = [2, 3] as const
-const BOTTOM_ROW = [4, 5, 6, 7, 8, 9, 10] as const
-
 const slotVariant = {
-  hidden: { opacity: 0, y: 34, scale: 0.9 },
+  hidden: { opacity: 0, y: 28, scale: 0.92 },
   show: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { type: 'spring' as const, stiffness: 260, damping: 22 },
+    transition: { type: 'spring' as const, stiffness: 260, damping: 24 },
   },
 }
 
-function Slot({
+function AlbumStageImpl({
   team,
-  index,
-  span,
   onOpenDetail,
-}: {
-  team: Team
-  index: number
-  span: string
-  onOpenDetail: (index: number) => void
-}) {
-  const player = team.players[index]
-  if (!player) return null
-  const { dy, rot } = SCATTER[index] ?? { dy: 0, rot: 0 }
-
-  return (
-    <motion.div
-      variants={slotVariant}
-      className={`col-span-1 md:translate-y-[var(--dy)] md:px-2 ${span}`}
-      style={{ '--dy': `${dy}px` } as CSSProperties}
-    >
-      <div style={{ rotate: `${rot}deg` }}>
-        <StickerCard team={team} player={player} index={index} onOpenDetail={onOpenDetail} />
-      </div>
-      <p className="label mt-2 text-center text-[8px] text-white/45">{SLOT_CAPTION[index]}</p>
-    </motion.div>
-  )
-}
-
-function AlbumStageImpl({ team, onOpenDetail }: Props) {
+  editing = false,
+  layouts = {},
+  onLayoutChange,
+  selectedId,
+  onSelect,
+}: Props) {
   const reduced = usePrefersReducedMotion()
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  const moved = (playerId: string, layout: CardLayout, info: PanInfo) => {
+    const box = stageRef.current?.getBoundingClientRect()
+    if (!box || !onLayoutChange) return
+    onLayoutChange(
+      playerId,
+      clampLayout({
+        ...layout,
+        x: layout.x + (info.offset.x / box.width) * 100,
+        y: layout.y + (info.offset.y / box.height) * 100,
+      }),
+    )
+  }
 
   return (
-    <motion.div
-      key={team.slug}
-      variants={staggerContainer(reduced ? 0 : 0.04, reduced ? 0 : 0.08)}
-      initial="hidden"
-      animate="show"
-      /*
-       * 35 columns is the least common multiple of the two row shapes: the back
-       * row is 5 × span-7, the front row is 7 × span-5. Gutters come from cell
-       * padding rather than grid gap, because 34 gaps would eat the row.
-       */
-      className="mx-auto grid w-full max-w-[1240px] grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-[repeat(35,minmax(0,1fr))] md:gap-x-0 md:gap-y-8"
-    >
-      {TOP_LEFT.map((i) => (
-        <Slot key={i} team={team} index={i} span="md:col-span-7" onOpenDetail={onOpenDetail} />
-      ))}
-
-      {/*
-       * Crest — literally between JUNGLER and MID LANE in DOM order, which is
-       * what puts it dead centre of the back row. Hidden below `md`, where the
-       * page header carries it instead.
-       */}
+    <>
+      {/* Desktop/tablet is a design canvas. The values are percentages, so an
+          authored composition survives every viewport without becoming random
+          chaos. Each team's deterministic jitter makes the collage unique. */}
       <motion.div
-        variants={slotVariant}
-        className="hidden md:col-span-7 md:flex md:items-center md:justify-center md:px-2"
+        ref={stageRef}
+        key={`${team.slug}-canvas`}
+        variants={staggerContainer(reduced ? 0 : 0.035, reduced ? 0 : 0.08)}
+        initial="hidden"
+        animate="show"
+        className="relative mx-auto hidden w-full max-w-[1320px] md:block"
+        style={{ height: team.players.length > 11 ? '1050px' : 'calc(100dvh - 5.25rem)', minHeight: team.players.length > 11 ? '900px' : '470px', maxHeight: team.players.length > 11 ? undefined : '820px' }}
       >
         <motion.div
-          animate={reduced ? undefined : { y: [-5, 5, -5] }}
+          variants={slotVariant}
+          className="pointer-events-none absolute left-1/2 top-[42%] z-[1] flex w-[19%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+          animate={reduced || editing ? undefined : { y: ['-50%', 'calc(-50% + 7px)', '-50%'] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-full max-w-[190px]"
         >
-          <TeamCrest
-            seed={team.crest || team.slug}
-            label={team.shortName}
-            colors={team.colors}
-            decorative
-            className="h-auto w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)]"
-          />
+          <TeamMark team={team} className="max-h-[220px] w-full" />
         </motion.div>
+
+        {team.players.map((player, index) => {
+          const layout = layouts[player.id] ?? player.layout ?? defaultLayout(index, team.slug, player.id)
+          const selected = selectedId === player.id
+          return (
+            <motion.div
+              key={player.id}
+              variants={slotVariant}
+              drag={editing}
+              dragConstraints={stageRef}
+              dragElastic={0}
+              dragMomentum={false}
+              dragSnapToOrigin
+              onPointerDown={() => editing && onSelect?.(player.id)}
+              onDragEnd={(_event, info) => moved(player.id, layout, info)}
+              className={[
+                'absolute touch-none',
+                editing ? 'cursor-grab active:cursor-grabbing' : '',
+                selected ? 'rounded-[22px] ring-4 ring-acid ring-offset-4 ring-offset-black/30' : '',
+              ].join(' ')}
+              style={{
+                left: `${layout.x}%`,
+                top: `${layout.y}%`,
+                width: team.players.length > 11
+                  ? `${layout.w}%`
+                  : `min(${layout.w}%, calc((100dvh - 8rem) * 0.3))`,
+                rotate: `${layout.rotation}deg`,
+                zIndex: layout.z,
+              }}
+            >
+              <StickerCard
+                team={team}
+                player={player}
+                index={index}
+                onOpenDetail={onOpenDetail}
+                disabledInteraction={editing}
+              />
+              {editing && (
+                <span className="pointer-events-none absolute -left-2 -top-2 z-50 grid h-6 w-6 place-items-center rounded-full bg-acid text-[9px] font-black text-ink shadow-lg">
+                  {index + 1}
+                </span>
+              )}
+            </motion.div>
+          )
+        })}
       </motion.div>
 
-      {TOP_RIGHT.map((i) => (
-        <Slot key={i} team={team} index={i} span="md:col-span-7" onOpenDetail={onOpenDetail} />
-      ))}
-
-      {BOTTOM_ROW.map((i) => (
-        <Slot key={i} team={team} index={i} span="md:col-span-5" onOpenDetail={onOpenDetail} />
-      ))}
-    </motion.div>
+      {/* A separately authored compact layout is more legible than shrinking
+          desktop coordinates into a phone. Heads still break out of each card. */}
+      <motion.div
+        key={`${team.slug}-mobile`}
+        variants={staggerContainer(reduced ? 0 : 0.04, 0.04)}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-2 gap-x-3 gap-y-7 px-1 pt-3 md:hidden"
+      >
+        <motion.div variants={slotVariant} className="col-span-2 flex justify-center pb-2">
+          <TeamMark team={team} className="h-28 w-32" />
+        </motion.div>
+        {team.players.map((player, index) => (
+          <motion.div
+            key={player.id}
+            variants={slotVariant}
+            onClick={() => editing && onSelect?.(player.id)}
+            className={[
+              index % 3 === 1 ? 'translate-y-5' : '',
+              editing ? 'cursor-pointer rounded-[22px]' : '',
+              editing && selectedId === player.id ? 'ring-4 ring-acid ring-offset-4 ring-offset-black/30' : '',
+            ].join(' ')}
+          >
+            <StickerCard
+              team={team}
+              player={player}
+              index={index}
+              onOpenDetail={onOpenDetail}
+              disabledInteraction={editing}
+            />
+          </motion.div>
+        ))}
+      </motion.div>
+    </>
   )
 }
 
